@@ -14,7 +14,6 @@ export default function MobileSettingsSheet({
   canInstall,
   isStandalone,
   onInstallApp,
-  onResetDemoData,
 }) {
   if (!open) return null;
 
@@ -111,37 +110,25 @@ export default function MobileSettingsSheet({
           ))}
         </section>
 
-        {/* PWA Status & Reset */}
+        {/* PWA Status */}
         <section className="m-settings-card">
           <div className="qs-section-title">Progressive Web App</div>
-          <div style={{ fontSize: '13.5px', color: 'var(--text-secondary)', marginBottom: '12px', lineHeight: 1.5 }}>
+          <div style={{ fontSize: '13.5px', color: 'var(--text-secondary)', marginBottom: canInstall ? '12px' : 0, lineHeight: 1.5 }}>
             {isStandalone
               ? 'Running in standalone mobile app mode with offline cache enabled.'
               : 'Install Gmail to your Home Screen for full-screen standalone launch and offline access.'}
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-            {canInstall && (
-              <button
-                type="button"
-                className="btn-primary"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-                onClick={onInstallApp}
-              >
-                <IconInstallApp size={17} />
-                <span>Install Gmail App</span>
-              </button>
-            )}
+          {canInstall && (
             <button
               type="button"
-              className="btn-text"
-              onClick={() => {
-                onResetDemoData();
-                onClose();
-              }}
+              className="btn-primary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              onClick={onInstallApp}
             >
-              Reset demo mailbox
+              <IconInstallApp size={17} />
+              <span>Install Gmail App</span>
             </button>
-          </div>
+          )}
         </section>
       </div>
     </div>

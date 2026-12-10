@@ -28,7 +28,7 @@ import {
   stripHtml,
 } from './utils/emailHelpers';
 
-const STORAGE_KEY = 'gmail_replica_state_v6';
+const STORAGE_KEY = 'gmail_replica_state_v7';
 
 const EMPTY_ADV_FILTERS = {
   from: '',
@@ -834,20 +834,6 @@ export default function App() {
     }));
   };
 
-  const handleResetDemoData = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setThreads(INITIAL_EMAILS);
-    setLabels(INITIAL_LABELS);
-    setCompanionData(INITIAL_COMPANION_DATA);
-    setActiveView('inbox');
-    setActiveCategory('primary');
-    setOpenThreadId(null);
-    setSelectedIds(new Set());
-    setSearchQuery('');
-    setAdvancedFilters(EMPTY_ADV_FILTERS);
-    showToast('Demo mailbox restored to default state.');
-  };
-
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -986,7 +972,6 @@ export default function App() {
             setActiveView('inbox');
             setActiveCategory('primary');
           }}
-          onResetDemoData={handleResetDemoData}
           onToggleSelect={handleToggleSelect}
           onClearSelection={() => setSelectedIds(new Set())}
           onSelectAllVisible={(items) => handleBulkSelectMode('all', items)}
@@ -1059,7 +1044,6 @@ export default function App() {
           setActiveView('inbox');
           setActiveCategory('primary');
         }}
-        onResetDemoData={handleResetDemoData}
         onOpenCompanion={(tab) => {
           setCompanionTab(tab);
           setSettingsOpen(false);

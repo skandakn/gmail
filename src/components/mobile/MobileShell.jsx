@@ -49,7 +49,6 @@ export default function MobileShell({
   onSelectInboxCategory,
   onSelectLabel,
   onSwitchAccount,
-  onResetDemoData,
   onToggleSelect,
   onClearSelection,
   onSelectAllVisible,
@@ -385,7 +384,6 @@ export default function MobileShell({
         canInstall={canInstall}
         isStandalone={isStandalone}
         onInstallApp={onInstallApp}
-        onResetDemoData={onResetDemoData}
       />
 
       {/* Gmail Mobile Account Switcher Modal (matches Google Account Switcher) */}
@@ -488,8 +486,8 @@ export default function MobileShell({
               )}
             </div>
 
-            <div className="m-acct-footer-actions">
-              {canInstall && (
+            {canInstall && (
+              <div className="m-acct-footer-actions">
                 <button
                   type="button"
                   className="btn-primary"
@@ -502,19 +500,8 @@ export default function MobileShell({
                   <IconInstallApp size={17} />
                   <span>Install Gmail App</span>
                 </button>
-              )}
-              <button
-                type="button"
-                className="btn-text"
-                style={{ width: '100%' }}
-                onClick={() => {
-                  onResetDemoData();
-                  setAccountModalOpen(false);
-                }}
-              >
-                Reset demo emails
-              </button>
-            </div>
+              </div>
+            )}
           </div>
         </div>
       )}

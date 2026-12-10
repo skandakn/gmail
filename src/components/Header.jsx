@@ -42,7 +42,6 @@ export default function Header({
   accounts,
   currentAccount,
   onSwitchAccount,
-  onResetDemoData,
   onOpenCompanion,
 }) {
   const [searchFocused, setSearchFocused] = useState(false);
@@ -585,9 +584,6 @@ export default function Header({
                 {currentAccount.initials}
               </div>
               <div style={{ fontSize: '16px', fontWeight: 600 }}>Hi, {currentAccount.name.split(' ')[0]}!</div>
-              <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                Local Demo Workspace Account
-              </div>
             </div>
 
             <div
@@ -676,20 +672,6 @@ export default function Header({
                   </span>
                 </button>
               ))}
-            </div>
-
-            <div style={{ borderTop: '1px solid var(--border-subtle)', marginTop: '10px', paddingTop: '10px' }}>
-              <button
-                type="button"
-                className="popover-item"
-                style={{ borderRadius: '10px', justifyContent: 'center', color: 'var(--accent-blue)', fontWeight: 500 }}
-                onClick={() => {
-                  onResetDemoData();
-                  setAccountOpen(false);
-                }}
-              >
-                Reset demo emails &amp; labels
-              </button>
             </div>
           </div>
         )}
