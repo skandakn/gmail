@@ -525,6 +525,24 @@ export default function ThreadView({
 
               <div
                 className="msg-body"
+                onClick={(e) => {
+                  const link = e.target.closest('a');
+                  if (!link) return;
+                  const href = link.getAttribute('href');
+                  if (href === '#download-certificate') {
+                    e.preventDefault();
+                    const certName = link.getAttribute('data-cert') || 'Certificate';
+                    onPreviewAttachment({
+                      id: `cert-${msg.id}`,
+                      name: `${certName.replace(/[^a-zA-Z0-9]+/g, '_')}.pdf`,
+                      size: '614 KB',
+                      type: 'pdf',
+                      previewText: `Infosys Springboard Verified Certificate of Completion awarded to Skanda K N for "${certName}".`,
+                    });
+                  } else if (href === '#unsubscribe') {
+                    e.preventDefault();
+                  }
+                }}
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(msg.bodyHtml) }}
               />
 

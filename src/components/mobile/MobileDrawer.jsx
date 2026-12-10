@@ -116,9 +116,9 @@ export default function MobileDrawer({
               <IconTag size={20} />
               <span>Promotions</span>
             </span>
-            {counts.promotionsUnread > 0 && (
-              <span className="m-drawer-new-pill" style={{ background: 'var(--accent-promo)' }}>
-                {counts.promotionsUnread} new
+            {counts.promotionsBadge > 0 && (
+              <span className="m-drawer-new-pill" style={{ background: 'var(--accent-promo)', color: '#04260F' }}>
+                {counts.promotionsBadge} new
               </span>
             )}
           </button>
@@ -135,9 +135,9 @@ export default function MobileDrawer({
               <IconPeople size={20} />
               <span>Social</span>
             </span>
-            {counts.socialUnread > 0 && (
-              <span className="m-drawer-new-pill" style={{ background: 'var(--accent-social)' }}>
-                {counts.socialUnread} new
+            {counts.socialBadge > 0 && (
+              <span className="m-drawer-new-pill" style={{ background: 'var(--accent-social)', color: '#041E49' }}>
+                {counts.socialBadge} new
               </span>
             )}
           </button>
@@ -154,9 +154,9 @@ export default function MobileDrawer({
               <IconInfo size={20} />
               <span>Updates</span>
             </span>
-            {counts.updatesUnread > 0 && (
-              <span className="m-drawer-new-pill" style={{ background: 'var(--accent-updates)' }}>
-                {counts.updatesUnread} new
+            {counts.updatesBadge > 0 && (
+              <span className="m-drawer-new-pill" style={{ background: 'var(--accent-updates)', color: '#2B1700' }}>
+                {counts.updatesBadge} new
               </span>
             )}
           </button>

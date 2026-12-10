@@ -8,7 +8,9 @@ import {
   IconClose,
   IconForward,
   IconMarkUnread,
+  IconMoodSmile,
   IconMoreVert,
+  IconPersonSilhouette,
   IconReply,
   IconSend,
   IconStar,
@@ -193,30 +195,32 @@ export default function MobileThreadView({
       <div className="m-thread-scroll">
         <div className="m-thread-subject-row">
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h1 className="m-thread-subject">{thread.subject || '(no subject)'}</h1>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+            <h1 className="m-thread-subject">
+              <span>{thread.subject || '(no subject)'}</span>
               {thread.folder === 'inbox' && (
-                <span className="thread-label-pill" style={{ background: 'var(--chip-bg)', color: 'var(--text-secondary)' }}>
-                  Inbox
-                </span>
+                <span className="m-subject-inbox-badge">Inbox</span>
               )}
-              {(thread.labels || []).map((lid) => {
-                const lbl = labelsMap[lid];
-                if (!lbl) return null;
-                return (
-                  <span key={lid} className="thread-label-pill" style={{ background: lbl.bg, color: lbl.text }}>
-                    {lbl.name}
-                    <button
-                      type="button"
-                      onClick={() => onToggleLabel([thread.id], lid)}
-                      style={{ display: 'inline-flex', marginLeft: '2px' }}
-                    >
-                      <IconClose size={12} />
-                    </button>
-                  </span>
-                );
-              })}
-            </div>
+            </h1>
+            {(thread.labels || []).length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+                {(thread.labels || []).map((lid) => {
+                  const lbl = labelsMap[lid];
+                  if (!lbl) return null;
+                  return (
+                    <span key={lid} className="thread-label-pill" style={{ background: lbl.bg, color: lbl.text }}>
+                      {lbl.name}
+                      <button
+                        type="button"
+                        onClick={() => onToggleLabel([thread.id], lid)}
+                        style={{ display: 'inline-flex', marginLeft: '2px' }}
+                      >
+                        <IconClose size={12} />
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <button
@@ -268,18 +272,25 @@ export default function MobileThreadView({
               <div className="m-msg-header">
                 <div
                   className="msg-avatar"
-                  style={{ background: msg.avatarColor || '#1A73E8' }}
+                  style={{
+                    background: msg.avatarColor || '#1A73E8',
+                    color: msg.avatarTextColor || '#FFFFFF',
+                  }}
                   onClick={() => !isLast && toggleExpand(msg.id)}
                 >
-                  {initials}
+                  {msg.avatarType === 'silhouette' ? (
+                    <IconPersonSilhouette size={25} />
+                  ) : (
+                    initials[0]
+                  )}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '6px' }}>
-                    <span style={{ fontWeight: 700, fontSize: '14.5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                    <span style={{ fontWeight: 700, fontSize: '15px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '145px' }}>
                       {msg.fromName}
                     </span>
-                    <span style={{ fontSize: '12px', color: 'var(--text-muted)', flexShrink: 0 }}>
-                      {msg.shortDate}
+                    <span style={{ fontSize: '12.5px', color: 'var(--text-muted)', flexShrink: 0 }}>
+                      {msg.relativeTime || msg.shortDate}
                     </span>
                   </div>
                   <button
@@ -292,14 +303,32 @@ export default function MobileThreadView({
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  className="icon-btn icon-btn-xs"
-                  onClick={() => openReply('reply')}
-                  title="Reply"
-                >
-                  <IconReply size={18} />
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0px', flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn-xs"
+                    onClick={() => openReply('reply', '👍')}
+                    title="Add reaction"
+                  >
+                    <IconMoodSmile size={19} />
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn-xs"
+                    onClick={() => openReply('reply')}
+                    title="Reply"
+                  >
+                    <IconReply size={19} />
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn-xs"
+                    onClick={() => setMoreOpen((m) => !m)}
+                    title="Message options"
+                  >
+                    <IconMoreVert size={19} />
+                  </button>
+                </div>
               </div>
 
               {detailsMsgId === msg.id && (
@@ -313,6 +342,24 @@ export default function MobileThreadView({
 
               <div
                 className="m-msg-body"
+                onClick={(e) => {
+                  const link = e.target.closest('a');
+                  if (!link) return;
+                  const href = link.getAttribute('href');
+                  if (href === '#download-certificate') {
+                    e.preventDefault();
+                    const certName = link.getAttribute('data-cert') || 'Certificate';
+                    onPreviewAttachment({
+                      id: `cert-${msg.id}`,
+                      name: `${certName.replace(/[^a-zA-Z0-9]+/g, '_')}.pdf`,
+                      size: '614 KB',
+                      type: 'pdf',
+                      previewText: `Infosys Springboard Verified Certificate of Completion awarded to Skanda K N for "${certName}".`,
+                    });
+                  } else if (href === '#unsubscribe') {
+                    e.preventDefault();
+                  }
+                }}
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(msg.bodyHtml) }}
               />
 
@@ -408,6 +455,14 @@ export default function MobileThreadView({
           <button type="button" className="m-reply-pill" onClick={() => openReply('forward')}>
             <IconForward size={18} />
             <span>Forward</span>
+          </button>
+          <button
+            type="button"
+            className="m-bottom-smile-btn"
+            title="React"
+            onClick={() => openReply('reply', '👍')}
+          >
+            <IconMoodSmile size={20} />
           </button>
         </div>
       )}

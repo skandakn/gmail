@@ -2,7 +2,7 @@ import React from 'react';
 import { IconArrowBack, IconAttach, IconClose, IconSearch, IconStar } from '../Icons';
 import MobileEmailRow from './MobileEmailRow';
 
-const RECENT_MOBILE_SEARCHES = ['CS-402', 'has:attachment', 'is:unread', 'Pitch_Deck'];
+const RECENT_MOBILE_SEARCHES = ['Infosys Springboard', 'Git & GitHub', 'is:unread', 'Unstop'];
 
 export default function MobileSearchOverlay({
   open,

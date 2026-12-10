@@ -4,7 +4,14 @@ import {
   getThreadDisplaySender,
   getThreadLatestMessage,
 } from '../../utils/emailHelpers';
-import { IconArchive, IconAttach, IconCheck, IconStar, IconTrash } from '../Icons';
+import {
+  IconArchive,
+  IconAttach,
+  IconCheck,
+  IconPersonSilhouette,
+  IconStar,
+  IconTrash,
+} from '../Icons';
 
 export default function MobileEmailRow({
   thread,
@@ -32,6 +39,8 @@ export default function MobileEmailRow({
     ? 'D'
     : (latest?.fromName || senderInfo.text || '?').trim()[0]?.toUpperCase() || '?';
   const avatarBg = senderInfo.isDraft ? '#D93025' : latest?.avatarColor || '#1A73E8';
+  const avatarColorText = latest?.avatarTextColor || '#FFFFFF';
+  const isSilhouette = !senderInfo.isDraft && latest?.avatarType === 'silhouette';
 
   const swipeIsDelete = activeView === 'trash' || activeView === 'drafts' || activeView === 'archive';
 
@@ -107,14 +116,20 @@ export default function MobileEmailRow({
         <button
           type="button"
           className={`m-row-avatar ${selected ? 'checked' : ''}`}
-          style={!selected ? { background: avatarBg } : undefined}
+          style={!selected ? { background: avatarBg, color: avatarColorText } : undefined}
           aria-label={selected ? 'Deselect email' : 'Select email'}
           onClick={(e) => {
             e.stopPropagation();
             onToggleSelect(thread.id);
           }}
         >
-          {selected ? <IconCheck size={20} /> : primaryName}
+          {selected ? (
+            <IconCheck size={20} />
+          ) : isSilhouette ? (
+            <IconPersonSilhouette size={26} />
+          ) : (
+            primaryName
+          )}
         </button>
 
         {/* Main 3-Line Stack */}
@@ -130,11 +145,14 @@ export default function MobileEmailRow({
                 <span className="m-row-thread-count">{senderInfo.count}</span>
               )}
             </div>
-            <span className="m-row-date">
-              {thread.folder === 'snoozed' && thread.snoozeUntil
-                ? thread.snoozeUntil.split(',')[0]
-                : latest?.shortDate}
-            </span>
+            <div className="m-row-date-wrap">
+              <span className="m-row-date">
+                {thread.folder === 'snoozed' && thread.snoozeUntil
+                  ? thread.snoozeUntil.split(',')[0]
+                  : latest?.shortDate}
+              </span>
+              {thread.unread && <span className="m-unread-dot" aria-label="Unread" />}
+            </div>
           </div>
 
           <div className="m-row-subject-line">

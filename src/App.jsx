@@ -28,7 +28,7 @@ import {
   stripHtml,
 } from './utils/emailHelpers';
 
-const STORAGE_KEY = 'gmail_replica_state_v1';
+const STORAGE_KEY = 'gmail_replica_state_v2';
 
 const EMPTY_ADV_FILTERS = {
   from: '',
@@ -47,7 +47,7 @@ const INCOMING_SAMPLES = [
     fromEmail: 'priya.patel@designlab.io',
     avatarColor: '#9334E6',
     subject: 'Quick check: updated dark theme screenshots ready',
-    bodyHtml: '<p>Hey Alex!</p><p>Just uploaded the dark-mode comparison cards to our shared folder. Take a peek whenever you have a minute!</p>',
+    bodyHtml: '<p>Hey Skanda K N!</p><p>Just uploaded the dark-mode comparison cards to our shared folder. Take a peek whenever you have a minute!</p>',
     category: 'primary',
     labels: ['projects'],
   },
@@ -78,7 +78,7 @@ export default function App() {
   const [threads, setThreads] = useState(() => saved?.threads || INITIAL_EMAILS);
   const [labels, setLabels] = useState(() => saved?.labels || INITIAL_LABELS);
   const [accountId, setAccountId] = useState(() => saved?.accountId || DEMO_ACCOUNTS[0].id);
-  const [themeId, setThemeId] = useState(() => saved?.themeId || 'default');
+  const [themeId, setThemeId] = useState(() => saved?.themeId || 'dark');
   const [density, setDensity] = useState(() => saved?.density || 'default');
   const [inboxType, setInboxType] = useState(() => saved?.inboxType || 'default');
   const [readingPane, setReadingPane] = useState(() => saved?.readingPane || 'none');

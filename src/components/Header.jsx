@@ -20,10 +20,10 @@ const STATUS_OPTIONS = [
 ];
 
 const RECENT_SEARCHES = [
-  'CS-402',
-  'has:attachment',
+  'Infosys Springboard',
+  'Git & GitHub',
   'is:unread',
-  'Pitch_Deck',
+  'Unstop',
 ];
 
 export default function Header({

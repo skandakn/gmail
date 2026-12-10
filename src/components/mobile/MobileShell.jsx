@@ -222,12 +222,16 @@ export default function MobileShell({
         {bottomTab === 'mail' ? (
           <MobileEmailList
             threads={visibleThreads}
+            allThreads={threads}
+            accountId={currentAccount.id}
+            counts={counts}
             activeView={activeView}
             activeCategory={activeCategory}
             activeLabelName={activeLabelName}
             inboxType={inboxType}
             density={density}
             selectedIds={selectedIds}
+            onSelectInboxCategory={onSelectInboxCategory}
             onToggleSelect={onToggleSelect}
             onOpenThread={onOpenThread}
             onToggleStar={onToggleStar}

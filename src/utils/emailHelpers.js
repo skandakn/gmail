@@ -1,3 +1,5 @@
+import { CATEGORY_BASELINE_BADGES } from '../data/mockEmails';
+
 export function stripHtml(html) {
   if (!html) return '';
   const tmp = document.createElement('div');
@@ -290,12 +292,29 @@ export function getFilteredThreads({
 export function getFolderCounts(threads, accountId) {
   const mine = threads.filter((t) => t.accountId === accountId);
   const inbox = mine.filter((t) => t.folder === 'inbox');
+  const promotionsUnread = inbox.filter((t) => t.category === 'promotions' && t.unread).length;
+  const socialUnread = inbox.filter((t) => t.category === 'social' && t.unread).length;
+  const updatesUnread = inbox.filter((t) => t.category === 'updates' && t.unread).length;
+  const isPersonal = accountId === 'personal';
+
   return {
     inboxUnread: inbox.filter((t) => t.unread).length,
     primaryUnread: inbox.filter((t) => t.category === 'primary' && t.unread).length,
-    promotionsUnread: inbox.filter((t) => t.category === 'promotions' && t.unread).length,
-    socialUnread: inbox.filter((t) => t.category === 'social' && t.unread).length,
-    updatesUnread: inbox.filter((t) => t.category === 'updates' && t.unread).length,
+    promotionsUnread,
+    socialUnread,
+    updatesUnread,
+    promotionsBadge:
+      promotionsUnread > 0
+        ? (isPersonal ? CATEGORY_BASELINE_BADGES.promotions : 0) + promotionsUnread
+        : 0,
+    socialBadge:
+      socialUnread > 0
+        ? (isPersonal ? CATEGORY_BASELINE_BADGES.social : 0) + socialUnread
+        : 0,
+    updatesBadge:
+      updatesUnread > 0
+        ? (isPersonal ? CATEGORY_BASELINE_BADGES.updates : 0) + updatesUnread
+        : 0,
     starredCount: mine.filter((t) => t.starred && t.folder !== 'trash' && t.folder !== 'spam').length,
     snoozedCount: mine.filter((t) => t.folder === 'snoozed').length,
     draftsCount: mine.filter((t) => t.folder === 'drafts').length,
