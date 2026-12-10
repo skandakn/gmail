@@ -531,14 +531,7 @@ export default function ThreadView({
                   const href = link.getAttribute('href');
                   if (href === '#download-certificate') {
                     e.preventDefault();
-                    const certName = link.getAttribute('data-cert') || 'Certificate';
-                    onPreviewAttachment({
-                      id: `cert-${msg.id}`,
-                      name: `${certName.replace(/[^a-zA-Z0-9]+/g, '_')}.pdf`,
-                      size: '614 KB',
-                      type: 'pdf',
-                      previewText: `Infosys Springboard Verified Certificate of Completion awarded to Skanda K N for "${certName}".`,
-                    });
+                    window.location.assign('https://infosys-springboard-omega.vercel.app/');
                   } else if (href === '#unsubscribe') {
                     e.preventDefault();
                   }

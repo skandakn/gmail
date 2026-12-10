@@ -118,7 +118,7 @@ function buildInfosysSpringboardHtml(certTitle) {
         <p style="margin:0 0 18px;">Hi Skanda K N,</p>
         <p style="margin:0 0 18px;">
           Your certificate &quot;${certTitle}&quot; is <strong>ready to be downloaded</strong>. You can download it from
-          <a href="#download-certificate" data-cert="${certTitle}" style="color:#14B8A6;text-decoration:none;font-weight:500;">here</a>.
+          <a href="https://infosys-springboard-omega.vercel.app/" data-cert="${certTitle}" style="color:#14B8A6;text-decoration:none;font-weight:500;">here</a>.
         </p>
         <p style="margin:0 0 18px;">Have a great day!</p>
         <p style="margin:0 0 22px;">Thanks,<br/>Your Wingspan Team</p>
