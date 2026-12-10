@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { sanitizeHtml } from '../utils/emailHelpers';
+import MessageDetailsCard from './MessageDetailsCard';
 import {
   IconArchive,
   IconArrowBack,
@@ -453,46 +454,27 @@ export default function ThreadView({
                         className="icon-btn icon-btn-xs"
                         style={{ width: '20px', height: '20px' }}
                         title="Show details"
+                        aria-expanded={detailsOpenMsgId === msg.id}
                         onClick={() =>
                           setDetailsOpenMsgId((cur) => (cur === msg.id ? null : msg.id))
                         }
                       >
-                        <IconChevronDown size={15} />
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            transform: detailsOpenMsgId === msg.id ? 'rotate(180deg)' : 'rotate(0deg)',
+                            transition: 'transform 0.14s ease',
+                          }}
+                        >
+                          <IconChevronDown size={15} />
+                        </span>
                       </button>
 
                       {detailsOpenMsgId === msg.id && (
-                        <div
-                          className="popover-menu"
-                          style={{
-                            top: '24px',
-                            left: 0,
-                            width: '340px',
-                            padding: '14px 16px',
-                            fontSize: '12.5px',
-                            lineHeight: 1.7,
-                            color: 'var(--text-primary)',
-                          }}
-                        >
-                          <div>
-                            <strong style={{ color: 'var(--text-muted)' }}>from:</strong>{' '}
-                            {msg.fromName} &lt;{msg.fromEmail}&gt;
-                          </div>
-                          <div>
-                            <strong style={{ color: 'var(--text-muted)' }}>to:</strong> {msg.to}
-                          </div>
-                          <div>
-                            <strong style={{ color: 'var(--text-muted)' }}>date:</strong>{' '}
-                            {msg.timestamp}
-                          </div>
-                          <div>
-                            <strong style={{ color: 'var(--text-muted)' }}>subject:</strong>{' '}
-                            {thread.subject}
-                          </div>
-                          <div>
-                            <strong style={{ color: 'var(--text-muted)' }}>security:</strong>{' '}
-                            Standard encryption (TLS)
-                          </div>
-                        </div>
+                        <MessageDetailsCard
+                          msg={msg}
+                          className="popover-menu m-msg-details-box m-msg-details-popover"
+                        />
                       )}
                     </div>
                   </div>

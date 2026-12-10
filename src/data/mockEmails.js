@@ -91,7 +91,7 @@ export const LABEL_COLOR_PRESETS = [
 ];
 
 export const CONTACTS = [
-  { name: 'Infosys Springboard', email: 'noreplyinfyspringboard@infosys.com', avatarBg: '#5BB974' },
+  { name: 'Infosys Springboard', email: 'noreplyinfyspringboard@onwingspan.com', avatarBg: '#5BB974' },
   { name: 'Team Unstop', email: 'noreply@unstop.com', avatarBg: '#5BB974' },
   { name: 'OpenAI', email: 'noreply@tm.openai.com', avatarBg: '#FFFFFF' },
   { name: 'Google Community Team', email: 'googlecommunityteam-noreply@google.com', avatarBg: '#F5A623' },
@@ -160,10 +160,10 @@ const MAIN_INBOX_EMAILS = [
       {
         id: 'm-infy-1',
         fromName: 'noreplyinfyspringboard',
-        fromEmail: 'noreplyinfyspringboard@infosys.com',
+        fromEmail: 'noreplyinfyspringboard@onwingspan.com',
         to: 'Skanda K N <skandakn252@gmail.com>',
-        timestamp: 'Dec 9, 2026, 4:15 PM',
-        relativeTime: 'Yesterday',
+        timestamp: '9 Dec 2026, 10:05',
+        relativeTime: '9 Dec',
         shortDate: '9 Dec',
         avatarColor: '#5BB974',
         avatarTextColor: '#0A2E14',
@@ -188,10 +188,10 @@ const MAIN_INBOX_EMAILS = [
       {
         id: 'm-infy-2',
         fromName: 'noreplyinfyspringboard',
-        fromEmail: 'noreplyinfyspringboard@infosys.com',
+        fromEmail: 'noreplyinfyspringboard@onwingspan.com',
         to: 'Skanda K N <skandakn252@gmail.com>',
-        timestamp: 'Dec 9, 2026, 4:12 PM',
-        relativeTime: 'Yesterday',
+        timestamp: '9 Dec 2026, 10:03',
+        relativeTime: '9 Dec',
         shortDate: '9 Dec',
         avatarColor: '#5BB974',
         avatarTextColor: '#0A2E14',
@@ -216,10 +216,10 @@ const MAIN_INBOX_EMAILS = [
       {
         id: 'm-infy-3',
         fromName: 'noreplyinfyspringboard',
-        fromEmail: 'noreplyinfyspringboard@infosys.com',
+        fromEmail: 'noreplyinfyspringboard@onwingspan.com',
         to: 'Skanda K N <skandakn252@gmail.com>',
-        timestamp: 'Dec 9, 2026, 4:08 PM',
-        relativeTime: 'Yesterday',
+        timestamp: '9 Dec 2026, 10:01',
+        relativeTime: '9 Dec',
         shortDate: '9 Dec',
         avatarType: 'silhouette',
         avatarColor: '#80848A',
@@ -275,7 +275,7 @@ const MAIN_INBOX_EMAILS = [
       {
         id: 'm-infy-wel',
         fromName: 'noreplyinfyspringboard',
-        fromEmail: 'noreplyinfyspringboard@infosys.com',
+        fromEmail: 'noreplyinfyspringboard@onwingspan.com',
         to: 'Skanda K N <skandakn252@gmail.com>',
         timestamp: '12/12/2025, 10:15 AM',
         relativeTime: '12/12/2025',
@@ -304,7 +304,7 @@ const MAIN_INBOX_EMAILS = [
       {
         id: 'm-infy-ver-1',
         fromName: 'Infosys Springboard',
-        fromEmail: 'noreplyinfyspringboard@infosys.com',
+        fromEmail: 'noreplyinfyspringboard@onwingspan.com',
         to: 'Skanda K N <skandakn252@gmail.com>',
         timestamp: '12/12/2025, 9:58 AM',
         relativeTime: '12/12/2025',
@@ -317,7 +317,7 @@ const MAIN_INBOX_EMAILS = [
       {
         id: 'm-infy-ver-2',
         fromName: 'Infosys Springboard',
-        fromEmail: 'noreplyinfyspringboard@infosys.com',
+        fromEmail: 'noreplyinfyspringboard@onwingspan.com',
         to: 'Skanda K N <skandakn252@gmail.com>',
         timestamp: '12/12/2025, 10:02 AM',
         relativeTime: '12/12/2025',

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { sanitizeHtml } from '../../utils/emailHelpers';
+import MessageDetailsCard from '../MessageDetailsCard';
 import {
   IconArchive,
   IconArrowBack,
@@ -14,6 +15,7 @@ import {
   IconPersonSilhouette,
   IconReply,
   IconSend,
+  IconSparkle,
   IconStar,
   IconTrash,
 } from '../Icons';
@@ -41,6 +43,7 @@ export default function MobileThreadView({
     return lastId ? new Set([lastId]) : new Set();
   });
   const [detailsMsgId, setDetailsMsgId] = useState(null);
+  const [showSummary, setShowSummary] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [labelPickerOpen, setLabelPickerOpen] = useState(false);
   const [replyMode, setReplyMode] = useState(null);
@@ -97,6 +100,15 @@ export default function MobileThreadView({
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '2px', marginLeft: 'auto', position: 'relative' }}>
+          <button
+            type="button"
+            className="icon-btn"
+            title="Summarize this email"
+            style={showSummary ? { color: 'var(--accent-blue)' } : undefined}
+            onClick={() => setShowSummary((s) => !s)}
+          >
+            <IconSparkle size={19} />
+          </button>
           <button
             type="button"
             className="icon-btn"
@@ -234,6 +246,19 @@ export default function MobileThreadView({
           </button>
         </div>
 
+        {/* Gemini Summary Banner when Sparkle toggled */}
+        {showSummary && (
+          <div className="m-summary-card">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '13.5px', color: 'var(--accent-blue)', marginBottom: '6px' }}>
+              <IconSparkle size={16} />
+              <span>Summary</span>
+            </div>
+            <div style={{ fontSize: '13.5px', lineHeight: 1.5, color: 'var(--text-primary)' }}>
+              {thread.snippet}
+            </div>
+          </div>
+        )}
+
         {/* Messages */}
         {thread.messages.map((msg, idx) => {
           const isExpanded = expandedMsgIds.has(msg.id);
@@ -299,10 +324,19 @@ export default function MobileThreadView({
                   <button
                     type="button"
                     className="msg-to-line"
+                    aria-expanded={detailsMsgId === msg.id}
                     onClick={() => setDetailsMsgId((cur) => (cur === msg.id ? null : msg.id))}
                   >
                     <span>to {msg.to?.includes(currentAccount.email) ? 'me' : msg.to}</span>
-                    <IconChevronDown size={15} />
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        transform: detailsMsgId === msg.id ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.14s ease',
+                      }}
+                    >
+                      <IconChevronDown size={15} />
+                    </span>
                   </button>
                 </div>
 
@@ -334,14 +368,7 @@ export default function MobileThreadView({
                 </div>
               </div>
 
-              {detailsMsgId === msg.id && (
-                <div className="m-msg-details-box">
-                  <div><strong>From:</strong> {msg.fromName} &lt;{msg.fromEmail}&gt;</div>
-                  <div><strong>To:</strong> {msg.to}</div>
-                  <div><strong>Date:</strong> {msg.timestamp}</div>
-                  <div><strong>Security:</strong> Standard encryption (TLS)</div>
-                </div>
-              )}
+              {detailsMsgId === msg.id && <MessageDetailsCard msg={msg} />}
 
               <div
                 className="m-msg-body"

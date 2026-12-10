@@ -2429,12 +2429,68 @@ button {
 }
 
 .m-msg-details-box {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
   background: var(--bg-surface-secondary);
-  font-size: 12.5px;
-  line-height: 1.6;
+  border: 1px solid var(--border-strong);
+}
+
+.m-msg-details-popover {
+  top: 24px;
+  left: 0;
+  width: 340px;
+  margin-top: 0;
+}
+
+.msg-details-grid {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  row-gap: 10px;
+  column-gap: 10px;
+  align-items: start;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.msg-details-label {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.msg-details-lock-cell {
+  display: inline-flex;
+  align-items: center;
+  padding-top: 2px;
+}
+
+.msg-details-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+
+.msg-details-security-link {
+  margin-top: 2px;
+  color: var(--accent-blue);
+  font-size: 13.5px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.msg-details-security-extra {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.m-summary-card {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-surface-secondary);
+  border: 1px solid var(--border-subtle);
 }
 
 .m-msg-body {

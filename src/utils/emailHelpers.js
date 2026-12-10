@@ -1,5 +1,11 @@
 import { CATEGORY_BASELINE_BADGES } from '../data/mockEmails';
 
+export function extractEmailAddress(str) {
+  if (!str) return '';
+  const match = str.match(/<([^>]+)>/);
+  return (match ? match[1] : str).trim();
+}
+
 export function stripHtml(html) {
   if (!html) return '';
   const tmp = document.createElement('div');
