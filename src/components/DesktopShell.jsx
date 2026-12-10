@@ -1,12 +1,14 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { DEFAULT_PREWARM_URLS, warmExternalLinks } from '../utils/linkPrewarm';
 import CompanionPanel from './CompanionPanel';
 import EmailList from './EmailList';
 import Header from './Header';
 import QuickSettings from './QuickSettings';
 import Sidebar from './Sidebar';
+import ThreadView from './ThreadView';
 
-const ThreadView = lazy(() => import('./ThreadView'));
-const ComposeDock = lazy(() => import('./ComposeModal'));
+const loadComposeDock = () => import('./ComposeModal');
+const ComposeDock = lazy(loadComposeDock);
 
 export default function DesktopShell({
   sidebarCollapsed,
@@ -93,6 +95,19 @@ export default function DesktopShell({
   const showSplitListAndReader = readingPane !== 'none';
   const showFullThreadOnly = readingPane === 'none' && Boolean(openThread);
 
+  useEffect(() => {
+    const prewarm = () => {
+      loadComposeDock();
+      warmExternalLinks(DEFAULT_PREWARM_URLS);
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(prewarm, { timeout: 300 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timerId = window.setTimeout(prewarm, 150);
+    return () => window.clearTimeout(timerId);
+  }, []);
+
   const navigateThread = (delta) => {
     const next = visibleThreads[openThreadIndex + delta];
     if (next) onOpenThread(next);
@@ -143,32 +158,30 @@ export default function DesktopShell({
         <div className="gmail-main-wrapper">
           <main className="gmail-surface">
             {showFullThreadOnly ? (
-              <Suspense fallback={null}>
-                <ThreadView
-                  key={openThread?.id || 'full-empty'}
-                  thread={openThread}
-                  threadIndex={openThreadIndex}
-                  totalThreads={visibleThreads.length}
-                  isSplitPane={false}
-                  onBack={onCloseThread}
-                  onNavigateThread={navigateThread}
-                  onToggleStar={onToggleStar}
-                  onToggleImportant={onToggleImportant}
-                  onArchive={onArchiveThreads}
-                  onDelete={onDeleteThreads}
-                  onMarkUnread={(id) => onMarkReadThreads([id], false)}
-                  onMarkSpam={onMarkSpamThreads}
-                  onRestore={onRestoreFromSpamOrTrash}
-                  onSnooze={onSnoozeThreads}
-                  onToggleLabel={onToggleLabelOnThreads}
-                  onAddTaskFromEmail={onAddTaskFromEmail}
-                  onSendReply={onSendInlineReply}
-                  onPreviewAttachment={onPreviewAttachment}
-                  labels={labels}
-                  labelsMap={labelsMap}
-                  currentAccount={currentAccount}
-                />
-              </Suspense>
+              <ThreadView
+                key={openThread?.id || 'full-empty'}
+                thread={openThread}
+                threadIndex={openThreadIndex}
+                totalThreads={visibleThreads.length}
+                isSplitPane={false}
+                onBack={onCloseThread}
+                onNavigateThread={navigateThread}
+                onToggleStar={onToggleStar}
+                onToggleImportant={onToggleImportant}
+                onArchive={onArchiveThreads}
+                onDelete={onDeleteThreads}
+                onMarkUnread={(id) => onMarkReadThreads([id], false)}
+                onMarkSpam={onMarkSpamThreads}
+                onRestore={onRestoreFromSpamOrTrash}
+                onSnooze={onSnoozeThreads}
+                onToggleLabel={onToggleLabelOnThreads}
+                onAddTaskFromEmail={onAddTaskFromEmail}
+                onSendReply={onSendInlineReply}
+                onPreviewAttachment={onPreviewAttachment}
+                labels={labels}
+                labelsMap={labelsMap}
+                currentAccount={currentAccount}
+              />
             ) : (
               <div
                 className={`inbox-workspace ${
@@ -218,32 +231,30 @@ export default function DesktopShell({
                 />
 
                 {showSplitListAndReader && (
-                  <Suspense fallback={null}>
-                    <ThreadView
-                      key={openThread?.id || 'split-empty'}
-                      thread={openThread}
-                      threadIndex={openThreadIndex}
-                      totalThreads={visibleThreads.length}
-                      isSplitPane
-                      onBack={onCloseThread}
-                      onNavigateThread={navigateThread}
-                      onToggleStar={onToggleStar}
-                      onToggleImportant={onToggleImportant}
-                      onArchive={onArchiveThreads}
-                      onDelete={onDeleteThreads}
-                      onMarkUnread={(id) => onMarkReadThreads([id], false)}
-                      onMarkSpam={onMarkSpamThreads}
-                      onRestore={onRestoreFromSpamOrTrash}
-                      onSnooze={onSnoozeThreads}
-                      onToggleLabel={onToggleLabelOnThreads}
-                      onAddTaskFromEmail={onAddTaskFromEmail}
-                      onSendReply={onSendInlineReply}
-                      onPreviewAttachment={onPreviewAttachment}
-                      labels={labels}
-                      labelsMap={labelsMap}
-                      currentAccount={currentAccount}
-                    />
-                  </Suspense>
+                  <ThreadView
+                    key={openThread?.id || 'split-empty'}
+                    thread={openThread}
+                    threadIndex={openThreadIndex}
+                    totalThreads={visibleThreads.length}
+                    isSplitPane
+                    onBack={onCloseThread}
+                    onNavigateThread={navigateThread}
+                    onToggleStar={onToggleStar}
+                    onToggleImportant={onToggleImportant}
+                    onArchive={onArchiveThreads}
+                    onDelete={onDeleteThreads}
+                    onMarkUnread={(id) => onMarkReadThreads([id], false)}
+                    onMarkSpam={onMarkSpamThreads}
+                    onRestore={onRestoreFromSpamOrTrash}
+                    onSnooze={onSnoozeThreads}
+                    onToggleLabel={onToggleLabelOnThreads}
+                    onAddTaskFromEmail={onAddTaskFromEmail}
+                    onSendReply={onSendInlineReply}
+                    onPreviewAttachment={onPreviewAttachment}
+                    labels={labels}
+                    labelsMap={labelsMap}
+                    currentAccount={currentAccount}
+                  />
                 )}
               </div>
             )}

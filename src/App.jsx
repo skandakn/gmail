@@ -14,8 +14,26 @@ import {
   stripHtml,
 } from './utils/emailHelpers';
 
-const DesktopShell = lazy(() => import('./components/DesktopShell'));
-const MobileShell = lazy(() => import('./components/mobile/MobileShell'));
+const loadDesktopShell = () => import('./components/DesktopShell');
+const loadMobileShell = () => import('./components/mobile/MobileShell');
+
+const initialShellPromise =
+  typeof window !== 'undefined'
+    ? window.innerWidth <= 768
+      ? loadMobileShell()
+      : loadDesktopShell()
+    : null;
+
+const DesktopShell = lazy(() =>
+  typeof window !== 'undefined' && window.innerWidth > 768 && initialShellPromise
+    ? initialShellPromise
+    : loadDesktopShell()
+);
+const MobileShell = lazy(() =>
+  typeof window !== 'undefined' && window.innerWidth <= 768 && initialShellPromise
+    ? initialShellPromise
+    : loadMobileShell()
+);
 const ThemePickerModal = lazy(() =>
   import('./components/Modals').then((m) => ({ default: m.ThemePickerModal }))
 );

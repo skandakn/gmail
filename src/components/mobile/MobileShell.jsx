@@ -17,13 +17,21 @@ import {
   IconTrash,
 } from '../Icons';
 import MobileEmailList from './MobileEmailList';
-import { loadMobileThreadView } from './mobileLoaders';
+import {
+  loadMobileComposeSheet,
+  loadMobileDrawer,
+  loadMobileMeetView,
+  loadMobileSearchOverlay,
+  loadMobileSettingsSheet,
+  loadMobileThreadView,
+  preloadMobileInteractiveChunks,
+} from './mobileLoaders';
 
-const MobileComposeSheet = lazy(() => import('./MobileComposeSheet'));
-const MobileDrawer = lazy(() => import('./MobileDrawer'));
-const MobileMeetView = lazy(() => import('./MobileMeetView'));
-const MobileSearchOverlay = lazy(() => import('./MobileSearchOverlay'));
-const MobileSettingsSheet = lazy(() => import('./MobileSettingsSheet'));
+const MobileComposeSheet = lazy(loadMobileComposeSheet);
+const MobileDrawer = lazy(loadMobileDrawer);
+const MobileMeetView = lazy(loadMobileMeetView);
+const MobileSearchOverlay = lazy(loadMobileSearchOverlay);
+const MobileSettingsSheet = lazy(loadMobileSettingsSheet);
 const MobileThreadView = lazy(loadMobileThreadView);
 
 export default function MobileShell({
@@ -90,18 +98,26 @@ export default function MobileShell({
   const [accountsExpanded, setAccountsExpanded] = useState(true);
   const [selectionMoreOpen, setSelectionMoreOpen] = useState(false);
 
-  // Preload reader chunk & preconnect/prefetch external certificate links after paint
+  // Preload reader chunk, external certificate links & core mobile overlays after paint
   useEffect(() => {
+    let secondaryTimer = null;
     const prewarm = () => {
       loadMobileThreadView();
       warmExternalLinks(DEFAULT_PREWARM_URLS);
+      secondaryTimer = window.setTimeout(preloadMobileInteractiveChunks, 250);
     };
     if (typeof window.requestIdleCallback === 'function') {
       const idleId = window.requestIdleCallback(prewarm, { timeout: 300 });
-      return () => window.cancelIdleCallback(idleId);
+      return () => {
+        window.cancelIdleCallback(idleId);
+        if (secondaryTimer) window.clearTimeout(secondaryTimer);
+      };
     }
     const timerId = window.setTimeout(prewarm, 120);
-    return () => window.clearTimeout(timerId);
+    return () => {
+      window.clearTimeout(timerId);
+      if (secondaryTimer) window.clearTimeout(secondaryTimer);
+    };
   }, []);
 
   const selectedArray = Array.from(selectedIds);
@@ -364,7 +380,7 @@ export default function MobileShell({
 
       {/* Fullscreen Thread Reader */}
       {openThread && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="m-fullscreen-sheet" aria-busy="true" />}>
           <MobileThreadView
             key={openThread.id}
             thread={openThread}

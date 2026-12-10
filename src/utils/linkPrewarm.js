@@ -98,10 +98,7 @@ export function warmExternalLinks(urls = DEFAULT_PREWARM_URLS) {
     script.textContent = JSON.stringify({
       prefetch: [
         {
-          source: 'list',
           urls: newPrefetchUrls,
-          eagerness: 'immediate',
-          referrer_policy: 'strict-origin-when-cross-origin',
         },
       ],
     });
