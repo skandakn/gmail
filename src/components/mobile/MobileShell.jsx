@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import {
   IconArchive,
   IconArrowBack,
@@ -15,13 +15,14 @@ import {
   IconPencil,
   IconTrash,
 } from '../Icons';
-import MobileComposeSheet from './MobileComposeSheet';
-import MobileDrawer from './MobileDrawer';
 import MobileEmailList from './MobileEmailList';
-import MobileMeetView from './MobileMeetView';
-import MobileSearchOverlay from './MobileSearchOverlay';
-import MobileSettingsSheet from './MobileSettingsSheet';
-import MobileThreadView from './MobileThreadView';
+
+const MobileComposeSheet = lazy(() => import('./MobileComposeSheet'));
+const MobileDrawer = lazy(() => import('./MobileDrawer'));
+const MobileMeetView = lazy(() => import('./MobileMeetView'));
+const MobileSearchOverlay = lazy(() => import('./MobileSearchOverlay'));
+const MobileSettingsSheet = lazy(() => import('./MobileSettingsSheet'));
+const MobileThreadView = lazy(() => import('./MobileThreadView'));
 
 export default function MobileShell({
   threads,
@@ -243,7 +244,9 @@ export default function MobileShell({
             currentAccountEmail={currentAccount.email}
           />
         ) : (
-          <MobileMeetView events={companionData.events} onToast={onShowToast} />
+          <Suspense fallback={null}>
+            <MobileMeetView events={companionData.events} onToast={onShowToast} />
+          </Suspense>
         )}
       </main>
 
@@ -290,101 +293,117 @@ export default function MobileShell({
       </nav>
 
       {/* Slide-out Navigation Drawer */}
-      <MobileDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        activeView={activeView}
-        activeCategory={activeCategory}
-        activeLabelId={activeLabelId}
-        counts={counts}
-        labels={labels}
-        onSelectInboxCategory={(cat) => {
-          setBottomTab('mail');
-          onSelectInboxCategory(cat);
-        }}
-        onSelectView={(view) => {
-          setBottomTab('mail');
-          onSelectView(view);
-        }}
-        onSelectLabel={(lid) => {
-          setBottomTab('mail');
-          onSelectLabel(lid);
-        }}
-        onOpenCreateLabel={onOpenCreateLabel}
-        onOpenSettings={() => setSettingsOpen(true)}
-        onOpenHelp={onOpenShortcuts}
-        canInstall={canInstall}
-        onInstallApp={onInstallApp}
-      />
+      {drawerOpen && (
+        <Suspense fallback={null}>
+          <MobileDrawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            activeView={activeView}
+            activeCategory={activeCategory}
+            activeLabelId={activeLabelId}
+            counts={counts}
+            labels={labels}
+            onSelectInboxCategory={(cat) => {
+              setBottomTab('mail');
+              onSelectInboxCategory(cat);
+            }}
+            onSelectView={(view) => {
+              setBottomTab('mail');
+              onSelectView(view);
+            }}
+            onSelectLabel={(lid) => {
+              setBottomTab('mail');
+              onSelectLabel(lid);
+            }}
+            onOpenCreateLabel={onOpenCreateLabel}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenHelp={onOpenShortcuts}
+            canInstall={canInstall}
+            onInstallApp={onInstallApp}
+          />
+        </Suspense>
+      )}
 
       {/* Fullscreen Search Overlay */}
-      <MobileSearchOverlay
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        searchQuery={searchQuery}
-        onChangeSearch={onChangeSearch}
-        threads={visibleThreads}
-        selectedIds={selectedIds}
-        onToggleSelect={onToggleSelect}
-        onOpenThread={onOpenThread}
-        onToggleStar={onToggleStar}
-        onArchiveThread={(id) => onArchiveThreads([id])}
-        onDeleteThread={(id) => onDeleteThreads([id])}
-        onPreviewAttachment={onPreviewAttachment}
-        labelsMap={labelsMap}
-        currentAccountEmail={currentAccount.email}
-      />
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <MobileSearchOverlay
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            searchQuery={searchQuery}
+            onChangeSearch={onChangeSearch}
+            threads={visibleThreads}
+            selectedIds={selectedIds}
+            onToggleSelect={onToggleSelect}
+            onOpenThread={onOpenThread}
+            onToggleStar={onToggleStar}
+            onArchiveThread={(id) => onArchiveThreads([id])}
+            onDeleteThread={(id) => onDeleteThreads([id])}
+            onPreviewAttachment={onPreviewAttachment}
+            labelsMap={labelsMap}
+            currentAccountEmail={currentAccount.email}
+          />
+        </Suspense>
+      )}
 
       {/* Fullscreen Thread Reader */}
       {openThread && (
-        <MobileThreadView
-          key={openThread.id}
-          thread={openThread}
-          onBack={onCloseThread}
-          onToggleStar={onToggleStar}
-          onArchive={onArchiveThreads}
-          onDelete={onDeleteThreads}
-          onMarkUnread={(id) => onMarkReadThreads([id], false)}
-          onMarkSpam={onMarkSpamThreads}
-          onRestore={onRestoreFromSpamOrTrash}
-          onSnooze={onSnoozeThreads}
-          onToggleLabel={onToggleLabelOnThreads}
-          onAddTaskFromEmail={onAddTaskFromEmail}
-          onSendReply={onSendInlineReply}
-          onPreviewAttachment={onPreviewAttachment}
-          labels={labels}
-          labelsMap={labelsMap}
-          currentAccount={currentAccount}
-        />
+        <Suspense fallback={null}>
+          <MobileThreadView
+            key={openThread.id}
+            thread={openThread}
+            onBack={onCloseThread}
+            onToggleStar={onToggleStar}
+            onArchive={onArchiveThreads}
+            onDelete={onDeleteThreads}
+            onMarkUnread={(id) => onMarkReadThreads([id], false)}
+            onMarkSpam={onMarkSpamThreads}
+            onRestore={onRestoreFromSpamOrTrash}
+            onSnooze={onSnoozeThreads}
+            onToggleLabel={onToggleLabelOnThreads}
+            onAddTaskFromEmail={onAddTaskFromEmail}
+            onSendReply={onSendInlineReply}
+            onPreviewAttachment={onPreviewAttachment}
+            labels={labels}
+            labelsMap={labelsMap}
+            currentAccount={currentAccount}
+          />
+        </Suspense>
       )}
 
       {/* Fullscreen Compose Sheet */}
       {composeDraft && (
-        <MobileComposeSheet
-          key={composeDraft.id}
-          draft={composeDraft}
-          currentAccount={currentAccount}
-          onUpdateDraft={onUpdateComposeDraft}
-          onSendDraft={onSendComposeDraft}
-          onDiscardDraft={onDiscardComposeDraft}
-          onCloseSave={onCloseSaveCompose}
-        />
+        <Suspense fallback={null}>
+          <MobileComposeSheet
+            key={composeDraft.id}
+            draft={composeDraft}
+            currentAccount={currentAccount}
+            onUpdateDraft={onUpdateComposeDraft}
+            onSendDraft={onSendComposeDraft}
+            onDiscardDraft={onDiscardComposeDraft}
+            onCloseSave={onCloseSaveCompose}
+          />
+        </Suspense>
       )}
 
       {/* Fullscreen Settings Sheet */}
-      <MobileSettingsSheet
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        themeId={themeId}
-        onChangeTheme={onChangeTheme}
-        density={density}
-        onChangeDensity={onChangeDensity}
-        inboxType={inboxType}
-        onChangeInboxType={onChangeInboxType}
-        canInstall={canInstall}
-        isStandalone={isStandalone}
-        onInstallApp={onInstallApp}
-      />
+      {settingsOpen && (
+        <Suspense fallback={null}>
+          <MobileSettingsSheet
+            open={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+            themeId={themeId}
+            onChangeTheme={onChangeTheme}
+            density={density}
+            onChangeDensity={onChangeDensity}
+            inboxType={inboxType}
+            onChangeInboxType={onChangeInboxType}
+            canInstall={canInstall}
+            isStandalone={isStandalone}
+            onInstallApp={onInstallApp}
+          />
+        </Suspense>
+      )}
 
       {/* Gmail Mobile Account Switcher Modal (matches Google Account Switcher) */}
       {accountModalOpen && (

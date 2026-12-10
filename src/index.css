@@ -147,6 +147,9 @@ button {
   padding: 0 8px;
   gap: 4px;
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.has-backdrop .search-pill {
   backdrop-filter: blur(8px);
 }
 
@@ -464,6 +467,9 @@ button {
   flex-direction: column;
   overflow: hidden;
   box-shadow: var(--shadow-card);
+}
+
+.has-backdrop .gmail-surface {
   backdrop-filter: blur(12px);
 }
 
@@ -688,6 +694,8 @@ button {
   position: relative;
   transition: box-shadow 0.08s ease;
   gap: 8px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 44px;
 }
 
 .email-row.unread {
@@ -1838,6 +1846,8 @@ button {
   position: relative;
   overflow: hidden;
   background: var(--bg-surface);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
 }
 
 .m-swipe-backdrop {

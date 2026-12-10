@@ -1,18 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import CompanionPanel from './components/CompanionPanel';
-import ComposeDock from './components/ComposeModal';
-import EmailList from './components/EmailList';
-import Header from './components/Header';
-import {
-  AttachmentModal,
-  LabelModal,
-  ShortcutsModal,
-  ThemePickerModal,
-} from './components/Modals';
-import QuickSettings from './components/QuickSettings';
-import Sidebar from './components/Sidebar';
-import ThreadView from './components/ThreadView';
-import MobileShell from './components/mobile/MobileShell';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DEMO_ACCOUNTS,
   INITIAL_COMPANION_DATA,
@@ -27,6 +13,21 @@ import {
   getFolderCounts,
   stripHtml,
 } from './utils/emailHelpers';
+
+const DesktopShell = lazy(() => import('./components/DesktopShell'));
+const MobileShell = lazy(() => import('./components/mobile/MobileShell'));
+const ThemePickerModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.ThemePickerModal }))
+);
+const LabelModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.LabelModal }))
+);
+const AttachmentModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.AttachmentModal }))
+);
+const ShortcutsModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.ShortcutsModal }))
+);
 
 const STORAGE_KEY = 'gmail_replica_state_v10';
 
@@ -175,25 +176,42 @@ export default function App() {
   const searchInputRef = useRef(null);
   const incomingIndexRef = useRef(0);
 
-  // Persist to LocalStorage
+  const hasMountedRef = useRef(false);
+
+  // Persist to LocalStorage off the critical initial render path
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          threads,
-          labels,
-          accountId,
-          themeId,
-          density,
-          inboxType,
-          readingPane,
-          companionData,
-        })
-      );
-    } catch {
-      // Ignore storage quota errors
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
     }
+
+    const saveState = () => {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            threads,
+            labels,
+            accountId,
+            themeId,
+            density,
+            inboxType,
+            readingPane,
+            companionData,
+          })
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(saveState, { timeout: 500 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timerId = window.setTimeout(saveState, 150);
+    return () => window.clearTimeout(timerId);
   }, [threads, labels, accountId, themeId, density, inboxType, readingPane, companionData]);
 
   const currentAccount = useMemo(
@@ -911,365 +929,272 @@ export default function App() {
     handleDeleteThreads,
   ]);
 
-  const showSplitListAndReader = readingPane !== 'none';
-  const showFullThreadOnly = readingPane === 'none' && Boolean(openThread);
-
   return (
     <div
       className={`gmail-app ${currentTheme.hasBackdrop ? 'has-backdrop' : ''}`}
       style={currentTheme.vars}
     >
       {isMobile ? (
-        <MobileShell
-          threads={threads}
-          visibleThreads={visibleThreads}
-          openThread={openThread}
-          activeView={activeView}
-          activeCategory={activeCategory}
-          activeLabelId={activeLabelId}
-          inboxType={inboxType}
-          density={density}
-          themeId={themeId}
-          counts={counts}
-          labels={labels}
-          labelsMap={labelsMap}
-          accounts={DEMO_ACCOUNTS}
-          currentAccount={currentAccount}
-          selectedIds={selectedIds}
-          searchQuery={searchQuery}
-          composeDraft={composeDrafts[composeDrafts.length - 1] || null}
-          companionData={companionData}
-          canInstall={Boolean(installPromptEvent)}
-          isStandalone={isStandalone}
-          onInstallApp={handleInstallApp}
-          onSelectView={(view) => {
-            setActiveView(view);
-            setActiveLabelId(null);
-            setOpenThreadId(null);
-            setSelectedIds(new Set());
-            setSearchQuery('');
-            setAdvancedFilters(EMPTY_ADV_FILTERS);
-          }}
-          onSelectInboxCategory={(cat) => {
-            setActiveView('inbox');
-            setActiveCategory(cat);
-            setActiveLabelId(null);
-            setOpenThreadId(null);
-            setSelectedIds(new Set());
-            setSearchQuery('');
-          }}
-          onSelectLabel={(lid) => {
-            setActiveView('label');
-            setActiveLabelId(lid);
-            setOpenThreadId(null);
-            setSelectedIds(new Set());
-            setSearchQuery('');
-          }}
-          onSwitchAccount={(id) => {
-            setAccountId(id);
-            setOpenThreadId(null);
-            setSelectedIds(new Set());
-            setActiveView('inbox');
-            setActiveCategory('primary');
-          }}
-          onToggleSelect={handleToggleSelect}
-          onClearSelection={() => setSelectedIds(new Set())}
-          onSelectAllVisible={(items) => handleBulkSelectMode('all', items)}
-          onOpenThread={handleOpenThread}
-          onCloseThread={() => setOpenThreadId(null)}
-          onToggleStar={handleToggleStar}
-          onArchiveThreads={handleArchiveThreads}
-          onDeleteThreads={handleDeleteThreads}
-          onMarkReadThreads={handleMarkReadThreads}
-          onMarkSpamThreads={handleMarkSpamThreads}
-          onRestoreFromSpamOrTrash={handleRestoreFromSpamOrTrash}
-          onSnoozeThreads={handleSnoozeThreads}
-          onToggleLabelOnThreads={handleToggleLabelOnThreads}
-          onEmptyFolder={handleEmptyFolder}
-          onPreviewAttachment={setPreviewAttachment}
-          onOpenCompose={handleOpenCompose}
-          onUpdateComposeDraft={handleUpdateComposeDraft}
-          onSendComposeDraft={handleSendComposeDraft}
-          onDiscardComposeDraft={handleDiscardComposeDraft}
-          onCloseSaveCompose={handleSaveAndCloseCompose}
-          onSendInlineReply={handleSendInlineReply}
-          onAddTaskFromEmail={handleAddTaskFromEmail}
-          onOpenCreateLabel={() => setLabelModalState({ open: true, editing: null })}
-          onOpenShortcuts={() => setShortcutsOpen(true)}
-          onChangeSearch={setSearchQuery}
-          onChangeTheme={setThemeId}
-          onChangeDensity={setDensity}
-          onChangeInboxType={setInboxType}
-          onShowToast={showToast}
-        />
-      ) : (
-        <>
-          <Header
-        sidebarCollapsed={sidebarCollapsed}
-        onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
-        onGoHome={() => {
-          setActiveView('inbox');
-          setActiveCategory('primary');
-          setOpenThreadId(null);
-          setSearchQuery('');
-          setAdvancedFilters(EMPTY_ADV_FILTERS);
-        }}
-        searchQuery={searchQuery}
-        onChangeSearch={(val) => {
-          setSearchQuery(val);
-          if (readingPane === 'none') setOpenThreadId(null);
-        }}
-        searchInputRef={searchInputRef}
-        advancedFilters={advancedFilters}
-        onApplyAdvancedFilters={(filters) => {
-          setAdvancedFilters(filters);
-          if (readingPane === 'none') setOpenThreadId(null);
-        }}
-        onClearSearch={() => {
-          setSearchQuery('');
-          setAdvancedFilters(EMPTY_ADV_FILTERS);
-        }}
-        onToggleSettings={() => {
-          setSettingsOpen((s) => !s);
-          if (!settingsOpen) setCompanionTab(null);
-        }}
-        settingsOpen={settingsOpen}
-        onOpenShortcuts={() => setShortcutsOpen(true)}
-        accounts={DEMO_ACCOUNTS}
-        currentAccount={currentAccount}
-        onSwitchAccount={(id) => {
-          setAccountId(id);
-          setOpenThreadId(null);
-          setSelectedIds(new Set());
-          setActiveView('inbox');
-          setActiveCategory('primary');
-        }}
-        onOpenCompanion={(tab) => {
-          setCompanionTab(tab);
-          setSettingsOpen(false);
-        }}
-      />
-
-      <div className="gmail-body">
-        {!sidebarCollapsed && (
-          <div
-            className="mobile-sidebar-backdrop"
-            onClick={() => setSidebarCollapsed(true)}
-            aria-hidden="true"
-          />
-        )}
-        <Sidebar
-          collapsed={sidebarCollapsed}
-          activeView={activeView}
-          activeLabelId={activeLabelId}
-          onSelectView={(view) => {
-            setActiveView(view);
-            setActiveLabelId(null);
-            setOpenThreadId(null);
-            setSelectedIds(new Set());
-            setSearchQuery('');
-            setAdvancedFilters(EMPTY_ADV_FILTERS);
-            if (window.innerWidth <= 900) setSidebarCollapsed(true);
-          }}
-          onSelectLabel={(lid) => {
-            setActiveView('label');
-            setActiveLabelId(lid);
-            setOpenThreadId(null);
-            setSelectedIds(new Set());
-            setSearchQuery('');
-            if (window.innerWidth <= 900) setSidebarCollapsed(true);
-          }}
-          counts={counts}
-          labels={labels}
-          onCompose={() => handleOpenCompose()}
-          onOpenLabelModal={(editing) =>
-            setLabelModalState({ open: true, editing })
-          }
-          onDeleteLabel={handleDeleteLabel}
-        />
-
-        <div className="gmail-main-wrapper">
-          <main className="gmail-surface">
-            {showFullThreadOnly ? (
-              <ThreadView
-                key={openThread?.id || 'full-empty'}
-                thread={openThread}
-                threadIndex={openThreadIndex}
-                totalThreads={visibleThreads.length}
-                isSplitPane={false}
-                onBack={() => setOpenThreadId(null)}
-                onNavigateThread={(delta) => {
-                  const next = visibleThreads[openThreadIndex + delta];
-                  if (next) handleOpenThread(next);
-                }}
-                onToggleStar={handleToggleStar}
-                onToggleImportant={handleToggleImportant}
-                onArchive={handleArchiveThreads}
-                onDelete={handleDeleteThreads}
-                onMarkUnread={(id) => handleMarkReadThreads([id], false)}
-                onMarkSpam={handleMarkSpamThreads}
-                onRestore={handleRestoreFromSpamOrTrash}
-                onSnooze={handleSnoozeThreads}
-                onToggleLabel={handleToggleLabelOnThreads}
-                onAddTaskFromEmail={handleAddTaskFromEmail}
-                onSendReply={handleSendInlineReply}
-                onPreviewAttachment={setPreviewAttachment}
-                labels={labels}
-                labelsMap={labelsMap}
-                currentAccount={currentAccount}
-              />
-            ) : (
-              <div
-                className={`inbox-workspace ${
-                  readingPane === 'right'
-                    ? 'split-right'
-                    : readingPane === 'below'
-                    ? 'split-below'
-                    : ''
-                }`}
-              >
-                <EmailList
-                  key={`${activeView}-${activeCategory}-${activeLabelId || ''}-${accountId}`}
-                  threads={visibleThreads}
-                  activeView={activeView}
-                  activeCategory={activeCategory}
-                  onSelectCategory={(cat) => {
-                    setActiveCategory(cat);
-                    setSelectedIds(new Set());
-                  }}
-                  inboxType={inboxType}
-                  density={density}
-                  counts={counts}
-                  selectedIds={selectedIds}
-                  onToggleSelect={handleToggleSelect}
-                  onBulkSelectMode={handleBulkSelectMode}
-                  openThreadId={openThreadId}
-                  focusedRowId={focusedRowId}
-                  onOpenThread={handleOpenThread}
-                  onToggleStar={handleToggleStar}
-                  onToggleImportant={handleToggleImportant}
-                  onArchiveThreads={handleArchiveThreads}
-                  onDeleteThreads={handleDeleteThreads}
-                  onMarkReadThreads={handleMarkReadThreads}
-                  onMarkSpamThreads={handleMarkSpamThreads}
-                  onRestoreFromSpamOrTrash={handleRestoreFromSpamOrTrash}
-                  onSnoozeThreads={handleSnoozeThreads}
-                  onMoveThreads={handleMoveThreads}
-                  onToggleLabelOnThreads={handleToggleLabelOnThreads}
-                  onEmptyFolder={handleEmptyFolder}
-                  onRefresh={() => showToast('Inbox up to date.')}
-                  onMarkAllRead={handleMarkAllRead}
-                  onSimulateIncoming={handleSimulateIncoming}
-                  onPreviewAttachment={setPreviewAttachment}
-                  labels={labels}
-                  labelsMap={labelsMap}
-                  currentAccountEmail={currentAccount.email}
-                  isSearching={isSearching}
-                  searchQuery={searchQuery}
-                  onClearSearch={() => {
-                    setSearchQuery('');
-                    setAdvancedFilters(EMPTY_ADV_FILTERS);
-                  }}
-                />
-
-                {showSplitListAndReader && (
-                  <ThreadView
-                    key={openThread?.id || 'split-empty'}
-                    thread={openThread}
-                    threadIndex={openThreadIndex}
-                    totalThreads={visibleThreads.length}
-                    isSplitPane
-                    onBack={() => setOpenThreadId(null)}
-                    onNavigateThread={(delta) => {
-                      const next = visibleThreads[openThreadIndex + delta];
-                      if (next) handleOpenThread(next);
-                    }}
-                    onToggleStar={handleToggleStar}
-                    onToggleImportant={handleToggleImportant}
-                    onArchive={handleArchiveThreads}
-                    onDelete={handleDeleteThreads}
-                    onMarkUnread={(id) => handleMarkReadThreads([id], false)}
-                    onMarkSpam={handleMarkSpamThreads}
-                    onRestore={handleRestoreFromSpamOrTrash}
-                    onSnooze={handleSnoozeThreads}
-                    onToggleLabel={handleToggleLabelOnThreads}
-                    onAddTaskFromEmail={handleAddTaskFromEmail}
-                    onSendReply={handleSendInlineReply}
-                    onPreviewAttachment={setPreviewAttachment}
-                    labels={labels}
-                    labelsMap={labelsMap}
-                    currentAccount={currentAccount}
-                  />
-                )}
-              </div>
-            )}
-          </main>
-
-          <QuickSettings
-            open={settingsOpen}
-            onClose={() => setSettingsOpen(false)}
-            density={density}
-            onChangeDensity={setDensity}
-            themeId={themeId}
-            onChangeTheme={setThemeId}
-            onOpenAllThemes={() => setThemeModalOpen(true)}
+        <Suspense fallback={<div className="m-shell" />}>
+          <MobileShell
+            threads={threads}
+            visibleThreads={visibleThreads}
+            openThread={openThread}
+            activeView={activeView}
+            activeCategory={activeCategory}
+            activeLabelId={activeLabelId}
             inboxType={inboxType}
+            density={density}
+            themeId={themeId}
+            counts={counts}
+            labels={labels}
+            labelsMap={labelsMap}
+            accounts={DEMO_ACCOUNTS}
+            currentAccount={currentAccount}
+            selectedIds={selectedIds}
+            searchQuery={searchQuery}
+            composeDraft={composeDrafts[composeDrafts.length - 1] || null}
+            companionData={companionData}
+            canInstall={Boolean(installPromptEvent)}
+            isStandalone={isStandalone}
+            onInstallApp={handleInstallApp}
+            onSelectView={(view) => {
+              setActiveView(view);
+              setActiveLabelId(null);
+              setOpenThreadId(null);
+              setSelectedIds(new Set());
+              setSearchQuery('');
+              setAdvancedFilters(EMPTY_ADV_FILTERS);
+            }}
+            onSelectInboxCategory={(cat) => {
+              setActiveView('inbox');
+              setActiveCategory(cat);
+              setActiveLabelId(null);
+              setOpenThreadId(null);
+              setSelectedIds(new Set());
+              setSearchQuery('');
+            }}
+            onSelectLabel={(lid) => {
+              setActiveView('label');
+              setActiveLabelId(lid);
+              setOpenThreadId(null);
+              setSelectedIds(new Set());
+              setSearchQuery('');
+            }}
+            onSwitchAccount={(id) => {
+              setAccountId(id);
+              setOpenThreadId(null);
+              setSelectedIds(new Set());
+              setActiveView('inbox');
+              setActiveCategory('primary');
+            }}
+            onToggleSelect={handleToggleSelect}
+            onClearSelection={() => setSelectedIds(new Set())}
+            onSelectAllVisible={(items) => handleBulkSelectMode('all', items)}
+            onOpenThread={handleOpenThread}
+            onCloseThread={() => setOpenThreadId(null)}
+            onToggleStar={handleToggleStar}
+            onArchiveThreads={handleArchiveThreads}
+            onDeleteThreads={handleDeleteThreads}
+            onMarkReadThreads={handleMarkReadThreads}
+            onMarkSpamThreads={handleMarkSpamThreads}
+            onRestoreFromSpamOrTrash={handleRestoreFromSpamOrTrash}
+            onSnoozeThreads={handleSnoozeThreads}
+            onToggleLabelOnThreads={handleToggleLabelOnThreads}
+            onEmptyFolder={handleEmptyFolder}
+            onPreviewAttachment={setPreviewAttachment}
+            onOpenCompose={handleOpenCompose}
+            onUpdateComposeDraft={handleUpdateComposeDraft}
+            onSendComposeDraft={handleSendComposeDraft}
+            onDiscardComposeDraft={handleDiscardComposeDraft}
+            onCloseSaveCompose={handleSaveAndCloseCompose}
+            onSendInlineReply={handleSendInlineReply}
+            onAddTaskFromEmail={handleAddTaskFromEmail}
+            onOpenCreateLabel={() => setLabelModalState({ open: true, editing: null })}
+            onOpenShortcuts={() => setShortcutsOpen(true)}
+            onChangeSearch={setSearchQuery}
+            onChangeTheme={setThemeId}
+            onChangeDensity={setDensity}
             onChangeInboxType={setInboxType}
-            readingPane={readingPane}
-            onChangeReadingPane={setReadingPane}
+            onShowToast={showToast}
           />
-
-          <CompanionPanel
-            activeTab={companionTab}
-            onSelectTab={(tab) => {
+        </Suspense>
+      ) : (
+        <Suspense fallback={null}>
+          <DesktopShell
+            sidebarCollapsed={sidebarCollapsed}
+            onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
+            onCollapseSidebarMobile={() => setSidebarCollapsed(true)}
+            onGoHome={() => {
+              setActiveView('inbox');
+              setActiveCategory('primary');
+              setOpenThreadId(null);
+              setSearchQuery('');
+              setAdvancedFilters(EMPTY_ADV_FILTERS);
+            }}
+            searchQuery={searchQuery}
+            onChangeSearch={(val) => {
+              setSearchQuery(val);
+              if (readingPane === 'none') setOpenThreadId(null);
+            }}
+            searchInputRef={searchInputRef}
+            advancedFilters={advancedFilters}
+            onApplyAdvancedFilters={(filters) => {
+              setAdvancedFilters(filters);
+              if (readingPane === 'none') setOpenThreadId(null);
+            }}
+            onClearSearch={() => {
+              setSearchQuery('');
+              setAdvancedFilters(EMPTY_ADV_FILTERS);
+            }}
+            settingsOpen={settingsOpen}
+            onToggleSettings={() => {
+              setSettingsOpen((s) => !s);
+              if (!settingsOpen) setCompanionTab(null);
+            }}
+            onCloseSettings={() => setSettingsOpen(false)}
+            onOpenShortcuts={() => setShortcutsOpen(true)}
+            accounts={DEMO_ACCOUNTS}
+            currentAccount={currentAccount}
+            onSwitchAccount={(id) => {
+              setAccountId(id);
+              setOpenThreadId(null);
+              setSelectedIds(new Set());
+              setActiveView('inbox');
+              setActiveCategory('primary');
+            }}
+            companionTab={companionTab}
+            onSelectCompanionTab={(tab) => {
               setCompanionTab(tab);
               if (tab) setSettingsOpen(false);
             }}
+            onOpenCompanion={(tab) => {
+              setCompanionTab(tab);
+              setSettingsOpen(false);
+            }}
+            activeView={activeView}
+            activeCategory={activeCategory}
+            activeLabelId={activeLabelId}
+            onSelectView={(view) => {
+              setActiveView(view);
+              setActiveLabelId(null);
+              setOpenThreadId(null);
+              setSelectedIds(new Set());
+              setSearchQuery('');
+              setAdvancedFilters(EMPTY_ADV_FILTERS);
+              if (window.innerWidth <= 900) setSidebarCollapsed(true);
+            }}
+            onSelectCategory={(cat) => {
+              setActiveCategory(cat);
+              setSelectedIds(new Set());
+            }}
+            onSelectLabel={(lid) => {
+              setActiveView('label');
+              setActiveLabelId(lid);
+              setOpenThreadId(null);
+              setSelectedIds(new Set());
+              setSearchQuery('');
+              if (window.innerWidth <= 900) setSidebarCollapsed(true);
+            }}
+            counts={counts}
+            labels={labels}
+            labelsMap={labelsMap}
+            onCompose={() => handleOpenCompose()}
+            onOpenLabelModal={(editing) => setLabelModalState({ open: true, editing })}
+            onDeleteLabel={handleDeleteLabel}
+            openThread={openThread}
+            openThreadId={openThreadId}
+            openThreadIndex={openThreadIndex}
+            visibleThreads={visibleThreads}
+            focusedRowId={focusedRowId}
+            readingPane={readingPane}
+            density={density}
+            themeId={themeId}
+            inboxType={inboxType}
+            selectedIds={selectedIds}
+            isSearching={isSearching}
+            onChangeDensity={setDensity}
+            onChangeTheme={setThemeId}
+            onOpenAllThemes={() => setThemeModalOpen(true)}
+            onChangeInboxType={setInboxType}
+            onChangeReadingPane={setReadingPane}
+            onCloseThread={() => setOpenThreadId(null)}
+            onOpenThread={handleOpenThread}
+            onToggleStar={handleToggleStar}
+            onToggleImportant={handleToggleImportant}
+            onArchiveThreads={handleArchiveThreads}
+            onDeleteThreads={handleDeleteThreads}
+            onMarkReadThreads={handleMarkReadThreads}
+            onMarkSpamThreads={handleMarkSpamThreads}
+            onRestoreFromSpamOrTrash={handleRestoreFromSpamOrTrash}
+            onSnoozeThreads={handleSnoozeThreads}
+            onMoveThreads={handleMoveThreads}
+            onToggleLabelOnThreads={handleToggleLabelOnThreads}
+            onEmptyFolder={handleEmptyFolder}
+            onToggleSelect={handleToggleSelect}
+            onBulkSelectMode={handleBulkSelectMode}
+            onRefresh={() => showToast('Inbox up to date.')}
+            onMarkAllRead={handleMarkAllRead}
+            onSimulateIncoming={handleSimulateIncoming}
+            onAddTaskFromEmail={handleAddTaskFromEmail}
+            onSendInlineReply={handleSendInlineReply}
+            onPreviewAttachment={setPreviewAttachment}
             companionData={companionData}
             onAddNote={handleAddNote}
             onDeleteNote={handleDeleteNote}
             onAddTask={handleAddTask}
             onToggleTask={handleToggleTask}
             onDeleteTask={handleDeleteTask}
-          />
-        </div>
-      </div>
-
-          <ComposeDock
-            drafts={composeDrafts}
-            onUpdateDraft={handleUpdateComposeDraft}
-            onSendDraft={handleSendComposeDraft}
-            onDiscardDraft={handleDiscardComposeDraft}
+            composeDrafts={composeDrafts}
+            onUpdateComposeDraft={handleUpdateComposeDraft}
+            onSendComposeDraft={handleSendComposeDraft}
+            onDiscardComposeDraft={handleDiscardComposeDraft}
             onCloseMinimizeSave={handleSaveAndCloseCompose}
           />
-        </>
+        </Suspense>
       )}
 
       {/* Modals */}
-      <ThemePickerModal
-        open={themeModalOpen}
-        currentThemeId={themeId}
-        onSelectTheme={setThemeId}
-        onClose={() => setThemeModalOpen(false)}
-      />
+      {themeModalOpen && (
+        <Suspense fallback={null}>
+          <ThemePickerModal
+            open={themeModalOpen}
+            currentThemeId={themeId}
+            onSelectTheme={setThemeId}
+            onClose={() => setThemeModalOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <LabelModal
-        key={`${labelModalState.editing?.id || 'new'}-${labelModalState.open}`}
-        open={labelModalState.open}
-        editingLabel={labelModalState.editing}
-        onSave={handleSaveLabel}
-        onClose={() => setLabelModalState({ open: false, editing: null })}
-      />
+      {labelModalState.open && (
+        <Suspense fallback={null}>
+          <LabelModal
+            key={`${labelModalState.editing?.id || 'new'}-${labelModalState.open}`}
+            open={labelModalState.open}
+            editingLabel={labelModalState.editing}
+            onSave={handleSaveLabel}
+            onClose={() => setLabelModalState({ open: false, editing: null })}
+          />
+        </Suspense>
+      )}
 
-      <AttachmentModal
-        attachment={previewAttachment}
-        onClose={() => setPreviewAttachment(null)}
-      />
+      {previewAttachment && (
+        <Suspense fallback={null}>
+          <AttachmentModal
+            attachment={previewAttachment}
+            onClose={() => setPreviewAttachment(null)}
+          />
+        </Suspense>
+      )}
 
-      <ShortcutsModal
-        open={shortcutsOpen}
-        onClose={() => setShortcutsOpen(false)}
-      />
+      {shortcutsOpen && (
+        <Suspense fallback={null}>
+          <ShortcutsModal
+            open={shortcutsOpen}
+            onClose={() => setShortcutsOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {/* Gmail Snackbar Toast */}
       {toast && (
