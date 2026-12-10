@@ -229,7 +229,10 @@ const MAIN_INBOX_EMAILS = [
         shortDate: '9 Dec',
         avatarType: 'silhouette',
         avatarColor: '#80848A',
-        bodyHtml: buildInfosysSpringboardHtml('Version control with GIT'),
+        bodyHtml: buildInfosysSpringboardHtml(
+          'Version control with GIT',
+          'https://infosys-spring.vercel.app/'
+        ),
         attachments: [],
       },
     ],
