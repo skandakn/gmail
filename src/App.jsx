@@ -12,6 +12,7 @@ import {
 import QuickSettings from './components/QuickSettings';
 import Sidebar from './components/Sidebar';
 import ThreadView from './components/ThreadView';
+import MobileShell from './components/mobile/MobileShell';
 import {
   DEMO_ACCOUNTS,
   INITIAL_COMPANION_DATA,
@@ -88,16 +89,51 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => typeof window !== 'undefined' && window.innerWidth <= 900
   );
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth <= 768
+  );
+  const [installPromptEvent, setInstallPromptEvent] = useState(null);
+  const [isStandalone, setIsStandalone] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true)
+  );
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 900px)');
-    const handleChange = (e) => {
-      setSidebarCollapsed(e.matches);
+    const mqSidebar = window.matchMedia('(max-width: 900px)');
+    const mqMobile = window.matchMedia('(max-width: 768px)');
+    const handleSidebar = (e) => setSidebarCollapsed(e.matches);
+    const handleMobile = (e) => setIsMobile(e.matches);
+
+    mqSidebar.addEventListener('change', handleSidebar);
+    mqMobile.addEventListener('change', handleMobile);
+
+    const handleBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPromptEvent(e);
     };
-    mq.addEventListener('change', handleChange);
-    return () => mq.removeEventListener('change', handleChange);
+    const handleAppInstalled = () => {
+      setInstallPromptEvent(null);
+      setIsStandalone(true);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    return () => {
+      mqSidebar.removeEventListener('change', handleSidebar);
+      mqMobile.removeEventListener('change', handleMobile);
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
   }, []);
-  const [activeView, setActiveView] = useState('inbox');
+
+  const [activeView, setActiveView] = useState(() => {
+    if (typeof window === 'undefined') return 'inbox';
+    const params = new URLSearchParams(window.location.search);
+    return params.get('view') === 'starred' ? 'starred' : 'inbox';
+  });
   const [activeCategory, setActiveCategory] = useState('primary');
   const [activeLabelId, setActiveLabelId] = useState(null);
   const [openThreadId, setOpenThreadId] = useState(null);
@@ -109,7 +145,26 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [companionTab, setCompanionTab] = useState(null);
 
-  const [composeDrafts, setComposeDrafts] = useState([]);
+  const [composeDrafts, setComposeDrafts] = useState(() => {
+    if (typeof window === 'undefined') return [];
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('action') === 'compose') {
+      return [
+        {
+          id: `compose-shortcut-${Date.now()}`,
+          linkedThreadId: null,
+          to: [],
+          cc: [],
+          subject: '',
+          bodyHtml: '',
+          attachments: [],
+          minimized: false,
+          expanded: false,
+        },
+      ];
+    }
+    return [];
+  });
   const [themeModalOpen, setThemeModalOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [labelModalState, setLabelModalState] = useState({ open: false, editing: null });
@@ -147,6 +202,16 @@ export default function App() {
   );
 
   const currentTheme = useMemo(() => getThemeById(themeId), [themeId]);
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute(
+        'content',
+        isMobile ? currentTheme.vars['--bg-surface'] : currentTheme.vars['--bg-frame']
+      );
+    }
+  }, [currentTheme, isMobile]);
 
   const labelsMap = useMemo(() => {
     const map = {};
@@ -234,6 +299,16 @@ export default function App() {
       setToast(null);
     }, 5500);
   }, []);
+
+  const handleInstallApp = useCallback(async () => {
+    if (!installPromptEvent) return;
+    installPromptEvent.prompt();
+    const { outcome } = await installPromptEvent.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPromptEvent(null);
+      showToast('Gmail app installed.');
+    }
+  }, [installPromptEvent, showToast]);
 
   const handleUndoToast = () => {
     if (toast?.undoSnapshot) {
@@ -858,7 +933,95 @@ export default function App() {
       className={`gmail-app ${currentTheme.hasBackdrop ? 'has-backdrop' : ''}`}
       style={currentTheme.vars}
     >
-      <Header
+      {isMobile ? (
+        <MobileShell
+          threads={threads}
+          visibleThreads={visibleThreads}
+          openThread={openThread}
+          activeView={activeView}
+          activeCategory={activeCategory}
+          activeLabelId={activeLabelId}
+          inboxType={inboxType}
+          density={density}
+          themeId={themeId}
+          counts={counts}
+          labels={labels}
+          labelsMap={labelsMap}
+          accounts={DEMO_ACCOUNTS}
+          currentAccount={currentAccount}
+          selectedIds={selectedIds}
+          searchQuery={searchQuery}
+          composeDraft={composeDrafts[composeDrafts.length - 1] || null}
+          companionData={companionData}
+          canInstall={Boolean(installPromptEvent)}
+          isStandalone={isStandalone}
+          onInstallApp={handleInstallApp}
+          onSelectView={(view) => {
+            setActiveView(view);
+            setActiveLabelId(null);
+            setOpenThreadId(null);
+            setSelectedIds(new Set());
+            setSearchQuery('');
+            setAdvancedFilters(EMPTY_ADV_FILTERS);
+          }}
+          onSelectInboxCategory={(cat) => {
+            setActiveView('inbox');
+            setActiveCategory(cat);
+            setActiveLabelId(null);
+            setOpenThreadId(null);
+            setSelectedIds(new Set());
+            setSearchQuery('');
+          }}
+          onSelectLabel={(lid) => {
+            setActiveView('label');
+            setActiveLabelId(lid);
+            setOpenThreadId(null);
+            setSelectedIds(new Set());
+            setSearchQuery('');
+          }}
+          onSwitchAccount={(id) => {
+            setAccountId(id);
+            setOpenThreadId(null);
+            setSelectedIds(new Set());
+            setActiveView('inbox');
+            setActiveCategory('primary');
+          }}
+          onResetDemoData={handleResetDemoData}
+          onToggleSelect={handleToggleSelect}
+          onClearSelection={() => setSelectedIds(new Set())}
+          onSelectAllVisible={(items) => handleBulkSelectMode('all', items)}
+          onOpenThread={handleOpenThread}
+          onCloseThread={() => setOpenThreadId(null)}
+          onToggleStar={handleToggleStar}
+          onArchiveThreads={handleArchiveThreads}
+          onDeleteThreads={handleDeleteThreads}
+          onMarkReadThreads={handleMarkReadThreads}
+          onMarkSpamThreads={handleMarkSpamThreads}
+          onRestoreFromSpamOrTrash={handleRestoreFromSpamOrTrash}
+          onSnoozeThreads={handleSnoozeThreads}
+          onToggleLabelOnThreads={handleToggleLabelOnThreads}
+          onEmptyFolder={handleEmptyFolder}
+          onRefresh={() => showToast('Inbox up to date.')}
+          onSimulateIncoming={handleSimulateIncoming}
+          onPreviewAttachment={setPreviewAttachment}
+          onOpenCompose={handleOpenCompose}
+          onUpdateComposeDraft={handleUpdateComposeDraft}
+          onSendComposeDraft={handleSendComposeDraft}
+          onDiscardComposeDraft={handleDiscardComposeDraft}
+          onCloseSaveCompose={handleSaveAndCloseCompose}
+          onSendInlineReply={handleSendInlineReply}
+          onAddTaskFromEmail={handleAddTaskFromEmail}
+          onOpenCreateLabel={() => setLabelModalState({ open: true, editing: null })}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+          onChangeSearch={setSearchQuery}
+          onChangeTheme={setThemeId}
+          onChangeDensity={setDensity}
+          onChangeInboxType={setInboxType}
+          onShowToast={showToast}
+        />
+      ) : (
+        <>
+          <Header
         sidebarCollapsed={sidebarCollapsed}
         onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
         onGoHome={() => {
@@ -1090,14 +1253,15 @@ export default function App() {
         </div>
       </div>
 
-      {/* Floating Compose Windows */}
-      <ComposeDock
-        drafts={composeDrafts}
-        onUpdateDraft={handleUpdateComposeDraft}
-        onSendDraft={handleSendComposeDraft}
-        onDiscardDraft={handleDiscardComposeDraft}
-        onCloseMinimizeSave={handleSaveAndCloseCompose}
-      />
+          <ComposeDock
+            drafts={composeDrafts}
+            onUpdateDraft={handleUpdateComposeDraft}
+            onSendDraft={handleSendComposeDraft}
+            onDiscardDraft={handleDiscardComposeDraft}
+            onCloseMinimizeSave={handleSaveAndCloseCompose}
+          />
+        </>
+      )}
 
       {/* Modals */}
       <ThemePickerModal

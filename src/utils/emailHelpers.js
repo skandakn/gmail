@@ -235,6 +235,9 @@ export function getFilteredThreads({
 
   let base = [];
   switch (activeView) {
+    case 'all-inboxes':
+      base = accountThreads.filter((t) => t.folder === 'inbox');
+      break;
     case 'inbox':
       base = accountThreads.filter((t) => t.folder === 'inbox');
       if (inboxType === 'default') {
