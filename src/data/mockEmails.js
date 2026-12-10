@@ -126,7 +126,7 @@ function buildInfosysSpringboardHtml(
         <p style="margin:0 0 18px;">Have a great day!</p>
         <p style="margin:0 0 22px;">Thanks,<br/>Your Wingspan Team</p>
         <p style="margin:0;color:#D2D6DC;">
-          Too many notifications? Click <a href="#unsubscribe" style="color:#14B8A6;text-decoration:none;">here</a> to unsubscribe.
+          Too many notifications? Click <a href="https://infyspringboard.onwingspan.com/web/en/app/profile/settings?tab=notifications" style="color:#14B8A6;text-decoration:none;">here</a> to unsubscribe.
         </p>
       </div>
 

@@ -381,6 +381,9 @@ export default function MobileThreadView({
                     window.location.assign('https://infosys-springboard-omega.vercel.app/');
                   } else if (href === '#unsubscribe') {
                     e.preventDefault();
+                    window.location.assign(
+                      'https://infyspringboard.onwingspan.com/web/en/app/profile/settings?tab=notifications'
+                    );
                   }
                 }}
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(msg.bodyHtml) }}

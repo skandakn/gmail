@@ -28,7 +28,7 @@ import {
   stripHtml,
 } from './utils/emailHelpers';
 
-const STORAGE_KEY = 'gmail_replica_state_v8';
+const STORAGE_KEY = 'gmail_replica_state_v9';
 
 const EMPTY_ADV_FILTERS = {
   from: '',
