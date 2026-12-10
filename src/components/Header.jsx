@@ -630,44 +630,53 @@ export default function Header({
             </div>
 
             <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginBottom: '6px', paddingLeft: '4px' }}>
-              Switch Demo Account
+              Switch Account
             </div>
-            {accounts.map((acc) => (
-              <button
-                key={acc.id}
-                type="button"
-                className="popover-item"
-                style={{ borderRadius: '10px', padding: '8px 10px' }}
-                onClick={() => {
-                  onSwitchAccount(acc.id);
-                  setAccountOpen(false);
-                }}
-              >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span
-                    style={{
-                      width: '30px',
-                      height: '30px',
-                      borderRadius: '50%',
-                      background: acc.avatarBg,
-                      color: '#fff',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {acc.initials}
+            <div style={{ maxHeight: '220px', overflowY: 'auto' }}>
+              {accounts.map((acc) => (
+                <button
+                  key={acc.id}
+                  type="button"
+                  className="popover-item"
+                  style={{ borderRadius: '10px', padding: '8px 10px' }}
+                  onClick={() => {
+                    onSwitchAccount(acc.id);
+                    setAccountOpen(false);
+                  }}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                    <span
+                      style={{
+                        width: '30px',
+                        height: '30px',
+                        borderRadius: '50%',
+                        background: acc.avatarBg,
+                        color: '#fff',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {acc.initials}
+                    </span>
+                    <span style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '13px', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {acc.name}
+                      </div>
+                      <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {acc.email}
+                      </div>
+                    </span>
                   </span>
-                  <span>
-                    <div style={{ fontSize: '13px', fontWeight: 500 }}>{acc.name}</div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{acc.email}</div>
+                  <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', flexShrink: 0 }}>
+                    {acc.id === currentAccount.id ? '✓' : acc.badgeCount}
                   </span>
-                </span>
-                {acc.id === currentAccount.id && <span>✓</span>}
-              </button>
-            ))}
+                </button>
+              ))}
+            </div>
 
             <div style={{ borderTop: '1px solid var(--border-subtle)', marginTop: '10px', paddingTop: '10px' }}>
               <button

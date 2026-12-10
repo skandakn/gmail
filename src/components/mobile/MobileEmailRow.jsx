@@ -8,6 +8,7 @@ import {
   IconArchive,
   IconAttach,
   IconCheck,
+  IconOpenAI,
   IconPersonSilhouette,
   IconStar,
   IconTrash,
@@ -41,6 +42,7 @@ export default function MobileEmailRow({
   const avatarBg = senderInfo.isDraft ? '#D93025' : latest?.avatarColor || '#1A73E8';
   const avatarColorText = latest?.avatarTextColor || '#FFFFFF';
   const isSilhouette = !senderInfo.isDraft && latest?.avatarType === 'silhouette';
+  const isOpenAI = !senderInfo.isDraft && latest?.avatarType === 'openai';
 
   const swipeIsDelete = activeView === 'trash' || activeView === 'drafts' || activeView === 'archive';
 
@@ -125,6 +127,8 @@ export default function MobileEmailRow({
         >
           {selected ? (
             <IconCheck size={20} />
+          ) : isOpenAI ? (
+            <IconOpenAI size={25} />
           ) : isSilhouette ? (
             <IconPersonSilhouette size={26} />
           ) : (
@@ -174,6 +178,9 @@ export default function MobileEmailRow({
 
           <div className="m-row-bottom">
             <span className="m-row-snippet">{thread.snippet}</span>
+            {thread.showInboxBadgeOnRow && (
+              <span className="m-row-inbox-tag">Inbox</span>
+            )}
             <button
               type="button"
               className={`m-row-star ${thread.starred ? 'starred' : ''}`}

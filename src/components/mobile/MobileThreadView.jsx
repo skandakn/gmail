@@ -10,6 +10,7 @@ import {
   IconMarkUnread,
   IconMoodSmile,
   IconMoreVert,
+  IconOpenAI,
   IconPersonSilhouette,
   IconReply,
   IconSend,
@@ -278,7 +279,9 @@ export default function MobileThreadView({
                   }}
                   onClick={() => !isLast && toggleExpand(msg.id)}
                 >
-                  {msg.avatarType === 'silhouette' ? (
+                  {msg.avatarType === 'openai' ? (
+                    <IconOpenAI size={24} />
+                  ) : msg.avatarType === 'silhouette' ? (
                     <IconPersonSilhouette size={25} />
                   ) : (
                     initials[0]

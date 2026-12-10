@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import {
   IconArchive,
   IconArrowBack,
+  IconChevronDown,
   IconClose,
-  IconInbox,
+  IconGoogleG,
   IconInstallApp,
+  IconMailEnvelope,
   IconMarkRead,
   IconMarkUnread,
   IconMeetVideo,
@@ -62,8 +64,6 @@ export default function MobileShell({
   onSnoozeThreads,
   onToggleLabelOnThreads,
   onEmptyFolder,
-  onRefresh,
-  onSimulateIncoming,
   onPreviewAttachment,
   onOpenCompose,
   onUpdateComposeDraft,
@@ -85,6 +85,7 @@ export default function MobileShell({
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [accountsExpanded, setAccountsExpanded] = useState(true);
   const [selectionMoreOpen, setSelectionMoreOpen] = useState(false);
 
   const selectedArray = Array.from(selectedIds);
@@ -238,8 +239,6 @@ export default function MobileShell({
             onArchiveThread={(id) => onArchiveThreads([id])}
             onDeleteThread={(id) => onDeleteThreads([id])}
             onEmptyFolder={onEmptyFolder}
-            onRefresh={onRefresh}
-            onSimulateIncoming={onSimulateIncoming}
             onPreviewAttachment={onPreviewAttachment}
             labelsMap={labelsMap}
             currentAccountEmail={currentAccount.email}
@@ -269,7 +268,7 @@ export default function MobileShell({
           onClick={() => setBottomTab('mail')}
         >
           <span className="m-bottom-nav-pill">
-            <IconInbox size={22} filled={bottomTab === 'mail'} />
+            <IconMailEnvelope size={22} filled={bottomTab === 'mail'} />
             {counts.inboxUnread > 0 && (
               <span className="m-bottom-badge">
                 {counts.inboxUnread > 99 ? '99+' : counts.inboxUnread}
@@ -389,90 +388,112 @@ export default function MobileShell({
         onResetDemoData={onResetDemoData}
       />
 
-      {/* Gmail Mobile Centered Account Switcher Modal */}
+      {/* Gmail Mobile Account Switcher Modal (matches Google Account Switcher) */}
       {accountModalOpen && (
         <div className="modal-backdrop" onClick={() => setAccountModalOpen(false)}>
-          <div className="modal-card" style={{ maxWidth: '350px', borderRadius: '24px' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px 6px' }}>
-              <button type="button" className="icon-btn icon-btn-xs" onClick={() => setAccountModalOpen(false)}>
-                <IconClose size={20} />
+          <div className="m-acct-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="m-acct-topbar">
+              <button
+                type="button"
+                className="icon-btn icon-btn-sm"
+                onClick={() => setAccountModalOpen(false)}
+                aria-label="Close account switcher"
+              >
+                <IconClose size={22} />
               </button>
-              <span style={{ fontWeight: 600, fontSize: '16px' }}>Demo Account</span>
-              <span style={{ width: '28px' }} />
             </div>
 
-            <div style={{ padding: '10px 18px 18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
-                <div
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '50%',
-                    background: currentAccount.avatarBg,
-                    color: '#fff',
-                    fontWeight: 600,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '16px',
-                  }}
+            <div className="m-acct-card">
+              <div className="m-acct-active-row">
+                <div className="m-acct-active-avatar-wrap">
+                  <div
+                    className="m-acct-active-avatar"
+                    style={{ background: currentAccount.avatarBg }}
+                  >
+                    {currentAccount.initials}
+                  </div>
+                  <span className="m-acct-edit-badge" aria-hidden="true">
+                    <IconPencil size={11} />
+                  </span>
+                </div>
+
+                <div className="m-acct-active-meta">
+                  <div className="m-acct-active-name">{currentAccount.name}</div>
+                  <div className="m-acct-active-email">{currentAccount.email}</div>
+                </div>
+
+                <button
+                  type="button"
+                  className="m-acct-chevron-btn"
+                  aria-label={accountsExpanded ? 'Collapse accounts' : 'Expand accounts'}
+                  onClick={() => setAccountsExpanded((e) => !e)}
                 >
-                  {currentAccount.initials}
-                </div>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '15px' }}>{currentAccount.name}</div>
-                  <div style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>{currentAccount.email}</div>
-                </div>
-              </div>
-
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                Cloud storage: {currentAccount.storageUsedGb} GB of {currentAccount.storageTotalGb} GB used
-              </div>
-
-              <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '10px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                {accounts.map((acc) => (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    className="popover-item"
-                    style={{ borderRadius: '10px', padding: '10px' }}
-                    onClick={() => {
-                      onSwitchAccount(acc.id);
-                      setAccountModalOpen(false);
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      transform: accountsExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.16s ease',
                     }}
                   >
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span
-                        style={{
-                          width: '30px',
-                          height: '30px',
-                          borderRadius: '50%',
-                          background: acc.avatarBg,
-                          color: '#fff',
-                          fontSize: '12px',
-                          fontWeight: 600,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        {acc.initials}
-                      </span>
-                      <span>
-                        <div style={{ fontSize: '13.5px', fontWeight: 500 }}>{acc.name}</div>
-                        <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{acc.email}</div>
-                      </span>
-                    </span>
-                    {acc.id === currentAccount.id && <span>✓</span>}
-                  </button>
-                ))}
+                    <IconChevronDown size={18} />
+                  </span>
+                </button>
               </div>
 
+              <div className="m-acct-manage-wrap">
+                <button
+                  type="button"
+                  className="m-acct-manage-btn"
+                  onClick={() => {
+                    onShowToast(`Demo account: ${currentAccount.name}`);
+                    setAccountModalOpen(false);
+                  }}
+                >
+                  <IconGoogleG size={18} />
+                  <span>Manage your Google Account</span>
+                </button>
+              </div>
+
+              {accountsExpanded && (
+                <div className="m-acct-list">
+                  {accounts
+                    .filter((acc) => acc.id !== currentAccount.id)
+                    .map((acc) => (
+                      <button
+                        key={acc.id}
+                        type="button"
+                        className="m-acct-row"
+                        onClick={() => {
+                          onSwitchAccount(acc.id);
+                          setAccountModalOpen(false);
+                        }}
+                      >
+                        <span
+                          className="m-acct-row-avatar"
+                          style={{
+                            background: acc.avatarBg,
+                            boxShadow: acc.avatarRing ? `0 0 0 2px ${acc.avatarRing}` : 'none',
+                          }}
+                        >
+                          {acc.initials}
+                        </span>
+                        <span className="m-acct-row-info">
+                          <span className="m-acct-row-name">{acc.name}</span>
+                          <span className="m-acct-row-email">{acc.email}</span>
+                        </span>
+                        <span className="m-acct-row-count">{acc.badgeCount}</span>
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            <div className="m-acct-footer-actions">
               {canInstall && (
                 <button
                   type="button"
                   className="btn-primary"
-                  style={{ width: '100%', marginTop: '12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                  style={{ width: '100%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                   onClick={() => {
                     onInstallApp();
                     setAccountModalOpen(false);
@@ -482,11 +503,10 @@ export default function MobileShell({
                   <span>Install Gmail App</span>
                 </button>
               )}
-
               <button
                 type="button"
                 className="btn-text"
-                style={{ width: '100%', marginTop: '6px' }}
+                style={{ width: '100%' }}
                 onClick={() => {
                   onResetDemoData();
                   setAccountModalOpen(false);

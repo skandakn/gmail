@@ -28,7 +28,7 @@ import {
   stripHtml,
 } from './utils/emailHelpers';
 
-const STORAGE_KEY = 'gmail_replica_state_v2';
+const STORAGE_KEY = 'gmail_replica_state_v3';
 
 const EMPTY_ADV_FILTERS = {
   from: '',
@@ -1001,8 +1001,6 @@ export default function App() {
           onSnoozeThreads={handleSnoozeThreads}
           onToggleLabelOnThreads={handleToggleLabelOnThreads}
           onEmptyFolder={handleEmptyFolder}
-          onRefresh={() => showToast('Inbox up to date.')}
-          onSimulateIncoming={handleSimulateIncoming}
           onPreviewAttachment={setPreviewAttachment}
           onOpenCompose={handleOpenCompose}
           onUpdateComposeDraft={handleUpdateComposeDraft}

@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { IconInfo, IconPeople, IconRefresh, IconTag } from '../Icons';
+import React, { useMemo } from 'react';
+import { IconInfo, IconPeople, IconTag } from '../Icons';
 import MobileEmailRow from './MobileEmailRow';
 
 const VIEW_TITLES = {
@@ -59,14 +59,10 @@ export default function MobileEmailList({
   onArchiveThread,
   onDeleteThread,
   onEmptyFolder,
-  onRefresh,
-  onSimulateIncoming,
   onPreviewAttachment,
   labelsMap,
   currentAccountEmail,
 }) {
-  const [refreshing, setRefreshing] = useState(false);
-
   const heading = useMemo(() => {
     if (activeView === 'label') return activeLabelName || 'Label';
     if (activeView === 'inbox' && inboxType === 'default') {
@@ -122,12 +118,6 @@ export default function MobileEmailList({
     ];
   }, [threads, activeView, inboxType]);
 
-  const handleRefresh = () => {
-    setRefreshing(true);
-    onRefresh();
-    setTimeout(() => setRefreshing(false), 620);
-  };
-
   const showInlineCategoryRows =
     activeView === 'inbox' && activeCategory === 'primary' && inboxType === 'default';
 
@@ -138,26 +128,6 @@ export default function MobileEmailList({
     <div className="m-list-scroll">
       <div className="m-list-section-bar">
         <span className="m-section-title">{heading}</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <button
-            type="button"
-            className="m-mini-pill-btn"
-            onClick={onSimulateIncoming}
-            title="Simulate receiving a new email"
-          >
-            + Demo mail
-          </button>
-          <button
-            type="button"
-            className="icon-btn icon-btn-xs"
-            onClick={handleRefresh}
-            title="Refresh"
-          >
-            <span className={refreshing ? 'spin-once' : ''} style={{ display: 'inline-flex' }}>
-              <IconRefresh size={17} />
-            </span>
-          </button>
-        </div>
       </div>
 
       {activeView === 'spam' && threads.length > 0 && (

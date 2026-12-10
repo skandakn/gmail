@@ -295,7 +295,7 @@ export function getFolderCounts(threads, accountId) {
   const promotionsUnread = inbox.filter((t) => t.category === 'promotions' && t.unread).length;
   const socialUnread = inbox.filter((t) => t.category === 'social' && t.unread).length;
   const updatesUnread = inbox.filter((t) => t.category === 'updates' && t.unread).length;
-  const isPersonal = accountId === 'personal';
+  const isPersonal = accountId === 'personal-252';
 
   return {
     inboxUnread: inbox.filter((t) => t.unread).length,
