@@ -100,7 +100,10 @@ export const CONTACTS = [
   { name: 'Skanda K N (Personal)', email: 'skandakn13@gmail.com', avatarBg: '#1A73E8' },
 ];
 
-function buildInfosysSpringboardHtml(certTitle) {
+function buildInfosysSpringboardHtml(
+  certTitle,
+  certUrl = 'https://infosys-springboard-omega.vercel.app/'
+) {
   return `
     <div style="background:#050507;border:1px solid #2A2C30;border-radius:4px;overflow:hidden;max-width:560px;margin:2px auto;font-family:Roboto,Arial,sans-serif;">
       <div style="background:#00003B;padding:18px 20px 16px;">
@@ -118,7 +121,7 @@ function buildInfosysSpringboardHtml(certTitle) {
         <p style="margin:0 0 18px;">Hi Skanda K N,</p>
         <p style="margin:0 0 18px;">
           Your certificate &quot;${certTitle}&quot; is <strong>ready to be downloaded</strong>. You can download it from
-          <a href="https://infosys-springboard-omega.vercel.app/" data-cert="${certTitle}" style="color:#14B8A6;text-decoration:none;font-weight:500;">here</a>.
+          <a href="${certUrl}" data-cert="${certTitle}" style="color:#14B8A6;text-decoration:none;font-weight:500;">here</a>.
         </p>
         <p style="margin:0 0 18px;">Have a great day!</p>
         <p style="margin:0 0 22px;">Thanks,<br/>Your Wingspan Team</p>
@@ -195,7 +198,10 @@ const MAIN_INBOX_EMAILS = [
         shortDate: '9 Dec',
         avatarColor: '#5BB974',
         avatarTextColor: '#0A2E14',
-        bodyHtml: buildInfosysSpringboardHtml('Hands-On Version Control with Git'),
+        bodyHtml: buildInfosysSpringboardHtml(
+          'Hands-On Version Control with Git',
+          'https://infosys-gules.vercel.app/'
+        ),
         attachments: [],
       },
     ],
