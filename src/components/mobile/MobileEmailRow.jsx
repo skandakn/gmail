@@ -13,6 +13,7 @@ import {
   IconStar,
   IconTrash,
 } from '../Icons';
+import { loadMobileThreadView } from './mobileLoaders';
 
 export default function MobileEmailRow({
   thread,
@@ -49,7 +50,7 @@ export default function MobileEmailRow({
   const handleTouchStart = (e) => {
     const t = e.touches[0];
     touchStartRef.current = { x: t.clientX, y: t.clientY, lockedAxis: null };
-    setSwiping(true);
+    loadMobileThreadView();
   };
 
   const handleTouchMove = (e) => {
@@ -60,6 +61,7 @@ export default function MobileEmailRow({
     if (!touchStartRef.current.lockedAxis) {
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
         touchStartRef.current.lockedAxis = 'x';
+        setSwiping(true);
       } else if (Math.abs(dy) > 10) {
         touchStartRef.current.lockedAxis = 'y';
       }
@@ -106,6 +108,7 @@ export default function MobileEmailRow({
           transform: swipeX ? `translateX(${swipeX}px)` : undefined,
           transition: swiping ? 'none' : 'transform 0.2s cubic-bezier(0.2, 0, 0, 1)',
         }}
+        onPointerDown={loadMobileThreadView}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}

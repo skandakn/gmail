@@ -13,8 +13,14 @@ export function stripHtml(html) {
   return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
 }
 
+const SANITIZE_CACHE = new Map();
+const MAX_SANITIZE_CACHE = 200;
+
 export function sanitizeHtml(html) {
   if (!html) return '';
+  const cached = SANITIZE_CACHE.get(html);
+  if (cached !== undefined) return cached;
+
   const template = document.createElement('template');
   template.innerHTML = html;
   const blockedTags = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META']);
@@ -38,7 +44,12 @@ export function sanitizeHtml(html) {
     }
   };
   walk(template.content);
-  return template.innerHTML;
+  const result = template.innerHTML;
+  if (SANITIZE_CACHE.size >= MAX_SANITIZE_CACHE) {
+    SANITIZE_CACHE.clear();
+  }
+  SANITIZE_CACHE.set(html, result);
+  return result;
 }
 
 export function formatShortTimestamp(date = new Date()) {

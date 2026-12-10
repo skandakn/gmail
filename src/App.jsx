@@ -63,11 +63,49 @@ const INCOMING_SAMPLES = [
   },
 ];
 
+const SYNCED_SEED_IDS = new Set([
+  'msg-infy-1',
+  'msg-infy-2',
+  'msg-infy-3',
+  'msg-infy-welcome',
+  'msg-infy-py-1',
+]);
+
+function reconcileSeedThreads(savedThreads) {
+  if (!Array.isArray(savedThreads)) return null;
+  const seedById = new Map(
+    INITIAL_EMAILS.filter((t) => SYNCED_SEED_IDS.has(t.id)).map((t) => [t.id, t])
+  );
+  return savedThreads.map((t) => {
+    const seed = seedById.get(t.id);
+    if (!seed || !Array.isArray(t.messages) || !seed.messages?.[0]) return t;
+    if (t.messages[0]?.bodyHtml === seed.messages[0].bodyHtml) return t;
+    return {
+      ...t,
+      messages: t.messages.map((m, i) =>
+        i === 0 ? { ...m, bodyHtml: seed.messages[0].bodyHtml } : m
+      ),
+    };
+  });
+}
+
+function getThreadIdFromHash(availableThreads) {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash || '';
+  if (!hash.startsWith('#t=')) return null;
+  const id = decodeURIComponent(hash.slice(3));
+  return availableThreads.some((t) => t.id === id) ? id : null;
+}
+
 function loadSavedState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (parsed?.threads) {
+      parsed.threads = reconcileSeedThreads(parsed.threads);
+    }
+    return parsed;
   } catch {
     return null;
   }
@@ -75,10 +113,21 @@ function loadSavedState() {
 
 export default function App() {
   const saved = useMemo(() => loadSavedState(), []);
+  const initialThreads = saved?.threads || INITIAL_EMAILS;
+  const initialHashThreadId = useMemo(
+    () => getThreadIdFromHash(initialThreads),
+    [initialThreads]
+  );
 
-  const [threads, setThreads] = useState(() => saved?.threads || INITIAL_EMAILS);
+  const [threads, setThreads] = useState(initialThreads);
   const [labels, setLabels] = useState(() => saved?.labels || INITIAL_LABELS);
-  const [accountId, setAccountId] = useState(() => saved?.accountId || DEMO_ACCOUNTS[0].id);
+  const [accountId, setAccountId] = useState(() => {
+    if (initialHashThreadId) {
+      const target = initialThreads.find((t) => t.id === initialHashThreadId);
+      if (target?.accountId) return target.accountId;
+    }
+    return saved?.accountId || DEMO_ACCOUNTS[0].id;
+  });
   const [themeId, setThemeId] = useState(() => saved?.themeId || 'dark');
   const [density, setDensity] = useState(() => saved?.density || 'default');
   const [inboxType, setInboxType] = useState(() => saved?.inboxType || 'default');
@@ -137,7 +186,7 @@ export default function App() {
   });
   const [activeCategory, setActiveCategory] = useState('primary');
   const [activeLabelId, setActiveLabelId] = useState(null);
-  const [openThreadId, setOpenThreadId] = useState(null);
+  const [openThreadId, setOpenThreadId] = useState(initialHashThreadId);
   const [focusedRowId, setFocusedRowId] = useState(null);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
 
@@ -177,6 +226,43 @@ export default function App() {
   const incomingIndexRef = useRef(0);
 
   const hasMountedRef = useRef(false);
+
+  // Sync open thread ID with URL hash (supports both returning via Back and hash changes)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (openThreadId) {
+      const nextHash = `#t=${encodeURIComponent(openThreadId)}`;
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(null, '', nextHash);
+      }
+    } else if (window.location.hash.startsWith('#t=')) {
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${window.location.search}`
+      );
+    }
+  }, [openThreadId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncFromHash = () => {
+      const nextId = getThreadIdFromHash(threads);
+      if (nextId) {
+        const target = threads.find((t) => t.id === nextId);
+        if (target?.accountId) setAccountId(target.accountId);
+        setOpenThreadId(nextId);
+      } else if (window.location.hash === '' || !window.location.hash.startsWith('#t=')) {
+        setOpenThreadId(null);
+      }
+    };
+    window.addEventListener('hashchange', syncFromHash);
+    window.addEventListener('popstate', syncFromHash);
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+      window.removeEventListener('popstate', syncFromHash);
+    };
+  }, [threads]);
 
   // Persist to LocalStorage off the critical initial render path
   useEffect(() => {

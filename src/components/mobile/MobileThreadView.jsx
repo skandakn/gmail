@@ -1,5 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { sanitizeHtml } from '../../utils/emailHelpers';
+import {
+  extractHttpUrlsFromHtml,
+  handleEmailLinkClick,
+  warmExternalLinks,
+} from '../../utils/linkPrewarm';
 import MessageDetailsCard from '../MessageDetailsCard';
 import {
   IconArchive,
@@ -37,6 +42,7 @@ export default function MobileThreadView({
   labels,
   labelsMap,
   currentAccount,
+  isStandalone = false,
 }) {
   const [expandedMsgIds, setExpandedMsgIds] = useState(() => {
     const lastId = thread?.messages?.[thread.messages.length - 1]?.id;
@@ -49,6 +55,12 @@ export default function MobileThreadView({
   const [replyMode, setReplyMode] = useState(null);
   const [forwardTo, setForwardTo] = useState('');
   const replyEditorRef = useRef(null);
+
+  useEffect(() => {
+    if (!thread?.messages) return;
+    const urls = thread.messages.flatMap((m) => extractHttpUrlsFromHtml(m.bodyHtml));
+    if (urls.length > 0) warmExternalLinks(urls);
+  }, [thread]);
 
   if (!thread) return null;
 
@@ -372,20 +384,9 @@ export default function MobileThreadView({
 
               <div
                 className="m-msg-body"
-                onClick={(e) => {
-                  const link = e.target.closest('a');
-                  if (!link) return;
-                  const href = link.getAttribute('href');
-                  if (href === '#download-certificate') {
-                    e.preventDefault();
-                    window.location.assign('https://infosys-springboard-omega.vercel.app/');
-                  } else if (href === '#unsubscribe') {
-                    e.preventDefault();
-                    window.location.assign(
-                      'https://infyspringboard.onwingspan.com/web/en/app/profile/settings?tab=notifications'
-                    );
-                  }
-                }}
+                onClick={(e) =>
+                  handleEmailLinkClick(e, { threadId: thread.id, isStandalone })
+                }
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(msg.bodyHtml) }}
               />
 

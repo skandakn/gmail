@@ -1,4 +1,5 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { DEFAULT_PREWARM_URLS, warmExternalLinks } from '../../utils/linkPrewarm';
 import {
   IconArchive,
   IconArrowBack,
@@ -16,13 +17,14 @@ import {
   IconTrash,
 } from '../Icons';
 import MobileEmailList from './MobileEmailList';
+import { loadMobileThreadView } from './mobileLoaders';
 
 const MobileComposeSheet = lazy(() => import('./MobileComposeSheet'));
 const MobileDrawer = lazy(() => import('./MobileDrawer'));
 const MobileMeetView = lazy(() => import('./MobileMeetView'));
 const MobileSearchOverlay = lazy(() => import('./MobileSearchOverlay'));
 const MobileSettingsSheet = lazy(() => import('./MobileSettingsSheet'));
-const MobileThreadView = lazy(() => import('./MobileThreadView'));
+const MobileThreadView = lazy(loadMobileThreadView);
 
 export default function MobileShell({
   threads,
@@ -87,6 +89,20 @@ export default function MobileShell({
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [accountsExpanded, setAccountsExpanded] = useState(true);
   const [selectionMoreOpen, setSelectionMoreOpen] = useState(false);
+
+  // Preload reader chunk & preconnect/prefetch external certificate links after paint
+  useEffect(() => {
+    const prewarm = () => {
+      loadMobileThreadView();
+      warmExternalLinks(DEFAULT_PREWARM_URLS);
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(prewarm, { timeout: 300 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timerId = window.setTimeout(prewarm, 120);
+    return () => window.clearTimeout(timerId);
+  }, []);
 
   const selectedArray = Array.from(selectedIds);
   const hasUnreadSelected = selectedArray.some(
@@ -367,6 +383,7 @@ export default function MobileShell({
             labels={labels}
             labelsMap={labelsMap}
             currentAccount={currentAccount}
+            isStandalone={isStandalone}
           />
         </Suspense>
       )}
